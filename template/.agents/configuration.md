@@ -91,7 +91,7 @@ git update-index --chmod=+x scripts/x.sh       # 修复
 | 脚本 | 管什么 | 什么时候必须过 |
 |---|---|---|
 | `./scripts/check-all.sh` | 门禁 + 测试 + Lint 一条命令跑完，与 CI 同源 | 提交前、排查 CI 红时 |
-| `./scripts/check-fast.sh` | 结构契约：规格四节、日志三节、模块清单一致、路由表、命令引用、探测配置、skill 契约 | 每次提交（钩子自动跑）；加 `--root <目录>` 可检查别的目录 |
+| `./scripts/check-fast.sh` | 结构契约：规格四节、日志三节、模块清单一致、验收用例指向的测试存在、路由表、命令引用、探测配置、skill 契约 | 每次提交（钩子自动跑）；加 `--root <目录>` 可检查别的目录 |
 | `./scripts/check-ready.sh` | 项目是否已配置完成：待填项、CI 三步、README TODO、ROADMAP 占位、示例表 | 骨架填实后、发版前 |
 | `./scripts/spec-draft.sh` | 生成规格草稿：只搬运素材，不写判断、不动 baseline | 需要新建规格时 |
 | `./scripts/log-archive.sh` | 合并已 baseline 模块的 vibe 日志并删除分文件 | 模块升 baseline 时 |

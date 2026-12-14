@@ -32,6 +32,7 @@
 | 18 | 门禁覆盖示例、模块清单与 skill 契约 | done | `check-example.sh` 让 `example/python`、`example/rust-slint` 各自通过结构门禁；清单与规格头部不一致、skill 引用断裂均实测能红 |
 | 19 | 预置第一个流程型 skill：项目开工 | done | `template/.agents/skills/project-onboarding/SKILL.md` 在 `AGENTS.md` §1 路由表内；`check-fast.sh` 断言正文 ≤80 行且引用路径存在；payload 双向一致 |
 | 20 | 收拾审计剩下的 P2：死链豁免、预算对齐、TEMPLATE 体积 | done | 死链检查对「链接」与「反引号举例」分别判定，负向实测三种情形均按预期；`context-budget` 中文不再错位；`TEMPLATE.md` 279 → 190 行，维护细节在 `CONTRIBUTING.md` |
+| 21 | 补「验收用例 → 测试」存在性断言，让 baseline 名副其实 | done | 删掉被引用的测试后 `check-fast.sh` 报「找不到」并退出 1（负向用例固化在 `check-example.sh`）；两个示例的 baseline 规格照旧通过 |
 
 ## 已知取舍
 

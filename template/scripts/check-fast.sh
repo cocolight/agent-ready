@@ -195,6 +195,46 @@ $empt"
   else
     bad "baseline 规格不完整：$test_err"
   fi
+
+  # 7b. 「对应测试」不能只是文本：文件要存在、测试名要在该文件里出现。
+  #     只判 baseline。draft 允许先把用例写出来、测试随后补。
+  #     只验「名字在该文件出现过」，不验它真是测试、也没被执行 ——
+  #     那属于测试强度问题，机械判定不了，留给 review。
+  BT=$(printf '\140')
+  ref_err=""
+  for f in .agents/specs/*.md; do
+    [ -f "$f" ] || continue
+    case "$f" in
+      */specs/README.md|*/specs/template.md) continue ;;
+    esac
+    st=$(grep -m1 '^- 模块状态：' "$f" | sed 's/^- 模块状态： *//' | tr -d ' ') || st=""
+    [ "$st" = "baseline" ] || continue
+    refs=$(awk '
+      /^## 验收用例/ { insec = 1; next }
+      /^## / { insec = 0 }
+      insec && /^\| *AC-/ {
+        line = $0
+        sub(/\| *$/, "", line)
+        n = split(line, a, "|")
+        print a[n]
+      }' "$f" | sed "s/${BT}//g" | sed 's/[、，;；]/ /g' | tr -s ' ' '\n' | grep '::' || true)
+    for r in $refs; do
+      file=${r%%::*}
+      name=${r##*::}
+      if [ ! -f "$file" ]; then
+        ref_err="$ref_err
+$f 引用 $r：文件 $file 不存在"
+      elif ! grep -qE "(^|[^[:alnum:]_])$name([^[:alnum:]_]|$)" "$file"; then
+        ref_err="$ref_err
+$f 引用 $r：$file 里找不到 $name"
+      fi
+    done
+  done
+  if [ -z "$ref_err" ]; then
+    ok "baseline 规格指向的测试都真实存在"
+  else
+    bad "baseline 规格指向的测试不存在：$ref_err"
+  fi
 fi
 
 # 8. 探索日志：三个小节缺一不可。没有结论的日志等于没记。
