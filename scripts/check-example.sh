@@ -193,7 +193,21 @@ else
 fi
 rm -f .agents/specs/big.md
 
-# 11. 示例仓库自身也要过结构门禁：示例是给人照抄的，抄错一步就是错的示范。
+# 11. 「对应测试」必须真实存在：把被引用的测试改名，门禁必须红。
+#     只判「列非空」会退化成「声明了 baseline」—— 删掉碍事的测试仍然全绿。
+sed 's/def test_groups_by_date_and_sums_amount/def disabled_groups_by_date/' \
+  tests/test_summary.py > "$T/test_summary.tmp"
+mv "$T/test_summary.tmp" tests/test_summary.py
+rc=0
+out=$(./scripts/check-fast.sh 2>&1) || rc=$?
+if [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q '找不到'; then
+  ok "删掉被验收用例引用的测试后，门禁按预期变红"
+else
+  bad "引用的测试被删掉，门禁仍绿（baseline 只是声明）"
+fi
+git checkout -- tests/test_summary.py
+
+# 12. 示例仓库自身也要过结构门禁：示例是给人照抄的，抄错一步就是错的示范。
 #     这些断言此前完全没人跑 —— 示例的规格与日志可以任意漂移。
 for ex in example/python example/rust-slint; do
   if sh "$ROOT/template/scripts/check-fast.sh" --root "$ROOT/$ex" >/dev/null 2>&1; then
@@ -209,4 +223,4 @@ if [ "$fail" -ne 0 ]; then
   printf '共存示例验证未通过。\n' >&2
   exit 1
 fi
-printf '共存示例验证通过：vibe 与 baseline 共存、三个辅助脚本真跑、两个技术栈示例各自通过结构门禁。\n'
+printf '共存示例验证通过：vibe 与 baseline 共存、验收用例指向的测试受校验、三个辅助脚本真跑、两个示例各自通过结构门禁。\n'
