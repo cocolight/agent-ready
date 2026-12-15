@@ -92,6 +92,22 @@ else
   bad "能力未同步回根仓库：$sync_bad"
 fi
 
+# 6b. 红线条目数：能力同步不能只判「章节标题在不在」。
+#     标题在 ≠ 规则同步过来了。数量不是语义等价的证明，但能拦住最常见的一种漏同步：
+#     template/ 新增一条红线，根仓库没跟 —— 本仓库没有理由不遵守它教人遵守的规则。
+#     豁免 2 条 payload 专属红线：template/AGENTS.md §4 的「参考实现索引」「文档引用写法」
+#     只在生成物里有意义（根仓库不维护 .agents/，死链判定在 check-product.sh）。
+#     改门槛时同回合改这段注释。
+SYNC_EXEMPT=2
+pay_red=$(awk '/^## 4\./{f=1;next} f&&/^## /{f=0} f' template/AGENTS.md | grep -cE '^[0-9]+\. ' || true)
+root_red=$(awk '/^## 4\./{f=1;next} f&&/^## /{f=0} f' AGENTS.md | grep -cE '^[0-9]+\. ' || true)
+need_red=$((pay_red - SYNC_EXEMPT))
+if [ "$root_red" -ge "$need_red" ]; then
+  ok "红线同步：根 $root_red 条 ≥ 门槛 $need_red（payload $pay_red 条，豁免 $SYNC_EXEMPT 条专属）"
+else
+  bad "根 AGENTS.md 红线只有 $root_red 条，少于门槛 $need_red（payload $pay_red 条，豁免 $SYNC_EXEMPT 条专属）：template/ 新增的红线没同步过来"
+fi
+
 # 7. 工具层文档里的 `template/<path>` 必须真实存在。
 #    payload 内的相对链接由 build.yml 的死链检查兜；这一条兜的是工具层对 payload 的引用，
 #    目录一移动（如 docs/engineering → .agents）就会留一堆指向空处的旧路径。

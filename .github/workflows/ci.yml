@@ -26,12 +26,27 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          # ADR 只增不改断言要拿本次改动与基准比对，浅克隆取不到 merge-base
+          fetch-depth: 0
       - name: ShellCheck
         run: shellcheck scripts/*.sh template/scripts/*.sh template/.githooks/* .githooks/*
+
+      # 对比基准取 merge-base，不取 base.sha：后者随默认分支前进变化，
+      # 会把主分支已合并的改动（含对 ADR 的合法改动）算进本 PR。
+      - name: 计算对比基准（PR 用 merge-base）
+        if: github.event_name == 'pull_request'
+        id: diffbase
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "ref=$(git merge-base "$BASE_SHA" "$HEAD_SHA")" >> "$GITHUB_OUTPUT"
 
       # 全量验证全在 scripts/check-all.sh 里：工具层门禁 → 产物结构 → 共存示例 → shellcheck。
       # CI 只调用它，不做任何内联断言 —— 内联的断言本地复现不了，且会与脚本漂移。
       - name: 全量验证（与本地同一条命令）
+        env:
+          CHECK_FAST_DIFF_BASE: ${{ steps.diffbase.outputs.ref || 'HEAD' }}
         run: ./scripts/check-all.sh
 
   # 变更检测：按改动范围收窄 example 检查的调用时机（断言与检查命令一字未动）。

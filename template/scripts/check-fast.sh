@@ -353,6 +353,58 @@ $f 引用了不存在的路径：$r"
   fi
 fi
 
+# 13. 已接受 ADR 只增不改：旧决策被静默改写，后来的人（与 AI）会照着错的记录干活。
+#     判法与红线 6 对齐 —— 唯一豁免是状态行本身：「已接受」改成「被 ADR-XXXX 取代」
+#     是约定的合法流转，只新增行（如标注取代关系）永远放行，删除任何既有正文都拦。
+#     基准：CHECK_FAST_DIFF_BASE（CI 传 PR 的 merge-base），默认 HEAD（本地 / pre-commit）。
+#     边界：非 git 仓库或基准缺失时明示跳过，不当作通过。
+if [ -d .agents/adr ]; then
+  adr_n=0
+  adr_bad=""
+  if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
+    base=${CHECK_FAST_DIFF_BASE:-HEAD}
+    if ! git rev-parse --verify --quiet "$base" >/dev/null 2>&1; then
+      bad "已接受 ADR 只增不改：基准 $base 不可解析（CHECK_FAST_DIFF_BASE 有误）"
+    else
+      for f in .agents/adr/[0-9]*.md; do
+        [ -f "$f" ] || continue
+        grep -qE '^-[[:space:]]*状态[：:][[:space:]]*已接受[[:space:]]*$' "$f" || continue
+        adr_n=$((adr_n + 1))
+        del=$(git diff "$base" -- "$f" 2>/dev/null | awk '
+          /^--- / { next }
+          /^-/ {
+            line = substr($0, 2)
+            if (line ~ /^[ \t]*$/) next
+            if (line ~ /^[ \t]*-?[ \t]*状态[：:]/) next
+            print line
+          }' || true)
+        [ -z "$del" ] || adr_bad="$adr_bad
+$f 删除了既有内容（已接受记录不得修改；变更请新增 ADR 并标注取代关系）：
+$del"
+      done
+      # 整份删除 / 改名不进上面的循环（文件已不存在），单独判：
+      # 基准版本状态是「已接受」的 ADR 消失了，算最彻底的一种改写。
+      gone=$(git diff "$base" --name-only --no-renames --diff-filter=D -- .agents/adr/ 2>/dev/null | while IFS= read -r g; do
+        [ -n "$g" ] || continue
+        if git show "$base:$g" 2>/dev/null | grep -qE '^-[[:space:]]*状态[：:][[:space:]]*已接受[[:space:]]*$'; then
+          printf '%s\n' "$g"
+        fi
+      done || true)
+      [ -z "$gone" ] || adr_bad="$adr_bad
+已接受的 ADR 被删除：$gone"
+      if [ -n "$adr_bad" ]; then
+        bad "已接受 ADR 被改写：$adr_bad"
+      elif [ "$adr_n" -eq 0 ]; then
+        printf '  · 已接受 ADR 只增不改：没有状态为「已接受」的 ADR，跳过（不算通过）\n'
+      else
+        ok "已接受 ADR 只增不改（$adr_n 条，基准 $base）"
+      fi
+    fi
+  else
+    printf '  · 已接受 ADR 只增不改：非 git 仓库，跳过（不算通过）\n'
+  fi
+fi
+
 # 11. 提示级检查：不阻断提交，只提醒。
 #     判的是「动作有没有发生」，不是「做得对不对」—— 后者只能靠人，见 .agents/workflow.md。
 if [ "$HINTS" -eq 1 ]; then

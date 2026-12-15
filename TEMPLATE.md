@@ -146,7 +146,7 @@ git ls-files -s scripts/
 |------|------------|-----------|
 | `LICENSE` | MIT 正文是法律文本，逐字固定；开头的年份与项目名已由脚本填好 | 换许可证 = 整体替换成另一份官方文本，不做局部编辑 |
 | `.gitattributes` | 它强制库内 LF；改了会让 Windows 检出脚本变成 CRLF（报 `bad interpreter`） | 只增不改，且必须保留 `*.sh text eol=lf` |
-| `.agents/adr/` 中「已接受」的记录 | 决策记录的价值就在于不可篡改，改了就无从回溯当时为什么这样定 | 新增一条 ADR 说明变更，旧记录原样保留 |
+| `.agents/adr/` 中「已接受」的记录 | 决策记录的价值就在于不可篡改，改了就无从回溯当时为什么这样定；删除既有正文会被 `scripts/check-fast.sh` 拦 | 新增一条 ADR 说明变更，旧记录原样保留 |
 
 ### 二、可以补，但不得削弱
 
@@ -159,7 +159,7 @@ git ls-files -s scripts/
 | `scripts/check-fast.sh` | 不得删断言、不得改成只警告。提示级检查（`⚠`）可以加，阻断级不能减 |
 | `scripts/check-ready.sh` | 不得删检查项；它只在配置阶段红，不影响日常提交 |
 | `.agents/spec-draft.conf` | 可以按技术栈改三个键，但不得删除任一个键（`check-fast.sh` 会红）；它是配置，不是决策记录 |
-| `.github/workflows/build.yml` | 要填真实命令，但不得删掉 `scripts/check-all.sh` 调用与 `Release guard` job、不得改成 `\|\| true`、不得把未就绪的硬失败改回空转警告 |
+| `.github/workflows/build.yml` | 要填真实命令，但不得删掉 `scripts/check-all.sh` 调用、「计算对比基准」step 与 `Release guard` job、不得改成 `\|\| true`、不得把未就绪的硬失败改回空转警告 |
 | `.gitignore` | 可以追加语言相关规则，但不得删除密钥段（`.env`、`*.key`、`*.pem`） |
 
 确需调整流程类条文（例如 `CONTRIBUTING.md` 的分支策略）时，请在 PR 里写明理由，并同步 `AGENTS.md`，避免两份文档互相打架。

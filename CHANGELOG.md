@@ -16,15 +16,18 @@
 
 - `check-fast.sh` 新增断言：`baseline` 规格「对应测试」列指向的测试必须真实存在（解析 `文件::测试名`，核对文件与名字），此前只判该列非空
 - `check-example.sh` 固化对应负向用例：把被引用的测试改名后，门禁必须按预期变红
+- `check-fast.sh` 新增红线同步断言：根 `AGENTS.md` §4 条目数 ≥ payload 条数减 2 条专属，此前只判章节标题存在
+- `template/scripts/check-fast.sh` 新增断言：已接受 ADR 只增不改（删正文 / 整删 / 改名即红，状态行改被取代与纯新增放行），基准取 `CHECK_FAST_DIFF_BASE` 或 `HEAD`
 -
 
 ### 变更
 
--
+- 根 `AGENTS.md` §4 补「含糊需求先提问」「上下文是预算」两条能力：payload 早有，工具层漏同步
+- `ci.yml` 与 `template/.github/workflows/build.yml` 传 PR 的 merge-base 作 ADR 比对基准（浅克隆取不到），`checkout` 改 `fetch-depth: 0`
 
 ### 修复
 
--
+- `check-fast.sh` 的 ADR 断言在无「已接受」记录时不再报 ✓：改为跳过（不算通过），空转绿与「永远绿等于没有检查」同病
 
 ## [0.7.0] - 2026-12-11
 
