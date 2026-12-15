@@ -116,7 +116,7 @@
 详见 `.agents/definition-of-done.md`。任一功能完成须同时满足：
 
 - [ ] `ROADMAP.md` 该行「验收标准」全部满足
-- [ ] 模块状态与规格一致：`baseline` 模块的每条验收用例都有对应测试（真实存在，`check-fast.sh` 判）且通过
+- [ ] 模块状态与规格一致：`baseline` 模块的每条验收用例都有对应测试（真实存在，`check-fast.sh` 判）且通过；PR 描述「验收用例核对」逐条勾过
 - [ ] 新增 / 更新对应测试符合测试质量基线（断言行为而非实现、测试名说清场景、拒绝空转断言），全量测试通过
 - [ ] Lint 与格式化检查通过
 - [ ] 相关文档（README / AGENTS / architecture / ADR / CHANGELOG / 规格）同步更新

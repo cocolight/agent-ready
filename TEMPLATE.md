@@ -75,7 +75,7 @@ cd my-project
 | `THIRD-PARTY.md` | 第三方依赖许可证记录（每引入一个直接依赖须登记：许可证 / 用途 / 是否随分发） |
 | `.gitignore` / `.gitattributes` | 依赖忽略规则；强制库内 LF，防止脚本在 Windows 被检出为 CRLF |
 | `.github/workflows/build.yml` | CI 门禁骨架：快速门禁 + 发版守卫（安装依赖 step 在填实前是硬失败） |
-| `.github/pull_request_template.md` | PR 描述骨架：做了什么 / 关联 ROADMAP 行与模块阶段 / 检查项 |
+| `.github/pull_request_template.md` | PR 描述骨架：做了什么 / 关联 ROADMAP 行与模块阶段 / `baseline` 改动的「验收用例核对」/ 检查项 |
 | `.githooks/pre-commit` `.githooks/pre-push` | 提交前跑 `scripts/check-fast.sh`、推送前只挂本机增强；两者都按存在性调用 `~/.config/ai-hooks/*.sh`（需 `git config core.hooksPath .githooks`，契约见 `.agents/local-tooling.md`） |
 | `scripts/check-all.sh` | 门禁 + 测试 + Lint 一条命令跑完，与 CI 同源 |
 | `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、路由表、命令引用），本地钩子与 CI 共用 |

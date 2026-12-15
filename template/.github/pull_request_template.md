@@ -7,6 +7,13 @@
 - ROADMAP 行：（编号；小改动 / bugfix 写「无」）
 - 模块阶段：（`vibe` / `draft` / `baseline`；`baseline` 须说明规格与验收用例已同改）
 
+## 验收用例核对（仅改动 `baseline` 模块时填）
+
+> 每条受影响的 AC 一行，**作者本人**勾选才算核过；任一条勾不出，本 PR 里把该模块状态改回 `draft`（见 `.agents/workflow.md` §6）。
+
+- [ ] （模块名）AC-1（对应测试：…）
+- [ ] 本 PR 未改动 `baseline` 模块（无上项时勾此项）
+
 ## 检查
 
 - [ ] 本地检查通过（与 `AGENTS.md` §2 一致）
