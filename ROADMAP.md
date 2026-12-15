@@ -1,6 +1,6 @@
 # 本仓库功能路线（ROADMAP）
 
-> 本文件属于**工具层**，记录 `ai-template-repository` 自身的待办。
+> 本文件属于**工具层**，记录 `agent-ready` 自身的待办。
 > 生成的新项目另有一份 `ROADMAP.md`（位于 `template/ROADMAP.md`），那份用于记录该项目的功能清单。
 
 > 状态取值：`planned` / `in-progress` / `done` / `dropped`。

@@ -1,6 +1,6 @@
 # Changelog
 
-本文件记录 **本仓库自身**（`ai-template-repository`）的变更。
+本文件记录 **本仓库自身**（`agent-ready`）的变更。
 生成的新项目另有一份 `CHANGELOG.md`（位于 `template/CHANGELOG.md`），那份用于记录该项目自己的变更。
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与
@@ -18,7 +18,7 @@
 
 ### 变更
 
--
+- 仓库更名为 `agent-ready`（理由：`template-repository` 是 GitHub 模板仓库的功能术语而本仓库用克隆加脚本生成，`ai-` 前缀也易误读为只服务 AI 项目）；README 标题、目录树与克隆地址、`AGENTS.md`、`ROADMAP.md`、`TEMPLATE.md` 同步
 
 ### 修复
 
