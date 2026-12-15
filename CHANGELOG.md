@@ -40,6 +40,11 @@
 ### 修复
 
 - `check-fast.sh` 的 ADR 断言在无「已接受」记录时不再报 ✓：改为跳过（不算通过），空转绿与「永远绿等于没有检查」同病
+- `template-init.sh --dry-run` 不再创建父目录：先解析路径再判断，只有实际生成才 mkdir；`check-product.sh` 补「不落盘」断言
+- `template-init.sh` 占位符替换跳过 `.git` 与二进制文件（`grep -I`）；`--force` 复用无变更时不再因 `git commit` 无内容而失败
+- `log-archive.sh` 拒绝归档未跟踪 / 有未提交改动的日志（退出码 5），保证删除分文件前原文已在 git 历史；`check-example.sh` 补正反用例
+- `template/scripts/check-fast.sh` 的 CHANGELOG 字符计数改为探测可用 UTF-8 locale，不再硬编码 `C.UTF-8`，修复 macOS 按字节误报
+- `README.md` 数据层描述去掉已移除的 `docs/`，改列 `.agents/` 与 `scripts/`
 
 ## [0.7.0] - 2026-12-11
 

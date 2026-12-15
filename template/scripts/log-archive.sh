@@ -19,6 +19,7 @@ usage() {
 只对 .agents/specs/<module>.md 状态为 baseline 的模块执行。
 
 原始全文不会消失：它在上一次提交的 git 历史里，归档文件头写明合并时的提交。
+原始分文件须已被 git 跟踪且没有未提交改动，否则拒绝归档（先提交再删）。
 EOF
 }
 
@@ -63,6 +64,28 @@ done
 if [ "$n" -eq 0 ]; then
   printf '没有需要归档的 %s 日志（logs/*-%s-*.md）。\n' "$MODULE" "$MODULE"
   exit 0
+fi
+
+# 归档会删除原始分文件，原文只能靠 git 历史找回：
+# 不在 git 仓库里、未跟踪或有未提交改动的日志，删除即永久丢失，必须先提交。
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  printf '错误：当前目录不是 git 仓库，删除原日志后无法恢复，拒绝归档。\n' >&2
+  exit 5
+fi
+dirty=""
+for f in logs/*-"$MODULE"-*.md; do
+  [ -f "$f" ] || continue
+  if ! git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then
+    dirty="$dirty
+$f（未纳入 git 跟踪）"
+  elif ! git diff --quiet HEAD -- "$f" 2>/dev/null; then
+    dirty="$dirty
+$f（有未提交改动）"
+  fi
+done
+if [ -n "$dirty" ]; then
+  printf '错误：以下日志尚未提交，归档删除后无法从 git 历史找回，先提交再归档：%s\n' "$dirty" >&2
+  exit 5
 fi
 
 mkdir -p logs/archive

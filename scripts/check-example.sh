@@ -150,6 +150,18 @@ else
 fi
 
 if ./scripts/log-archive.sh summary >/dev/null 2>&1; then
+  bad "log-archive 归档了未提交的日志（删除后原文无法从 git 历史找回）"
+elif [ -f logs/2026-12-10-summary-01.md ] && [ ! -e logs/archive/summary.md ]; then
+  ok "log-archive 拒绝未提交的日志，原文件与归档输出都不落地"
+else
+  bad "log-archive 拒绝后原日志被删或留下了归档文件"
+fi
+
+# 正常路径：日志提交后再归档，原文可从历史找回
+git add logs/2026-12-10-summary-01.md
+git -c user.email=t@example.com -c user.name=t commit -q -m "test: archive fixture"
+
+if ./scripts/log-archive.sh summary >/dev/null 2>&1; then
   ok "log-archive 归档 baseline 模块"
 else
   bad "log-archive 归档失败"

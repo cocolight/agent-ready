@@ -81,7 +81,7 @@ cd my-project
 | `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、路由表、命令引用），本地钩子与 CI 共用 |
 | `scripts/check-ready.sh` | 就绪检查：待填项 / CI 三步 / README TODO / ROADMAP 占位 / 示例表 |
 | `scripts/spec-draft.sh` | 规格草稿生成：只搬运素材，状态固定 draft |
-| `scripts/log-archive.sh` | 合并已 baseline 模块的探索日志并删分文件 |
+| `scripts/log-archive.sh` | 合并已 baseline 模块的探索日志并删分文件（日志须已提交，否则退出码 5 拒绝） |
 | `scripts/context-budget.sh` | 算一次任务的最小读取集与行数 |
 | `src/` `tests/` | 空目录（占位文件不复制，目录保留） |
 

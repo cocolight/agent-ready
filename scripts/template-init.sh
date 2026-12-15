@@ -97,25 +97,28 @@ esac
 while [ "${DST_ABS%/}" != "$DST_ABS" ]; do DST_ABS=${DST_ABS%/}; done
 [ -n "$DST_ABS" ] || { echo "错误：无法解析目标路径：'$DST_ARG'" >&2; exit 2; }
 
-case "$DST_ABS" in
-  "$REPO_ROOT"|"$REPO_ROOT"/*) echo "错误：目标不能是模板仓库自身或其子目录：$DST_ABS" >&2; exit 3 ;;
-esac
-case "$REPO_ROOT" in
-  "$DST_ABS"/*) echo "错误：模板仓库位于目标目录之内，无法安全复制：$REPO_ROOT" >&2; exit 3 ;;
-esac
+# 目标路径不得是仓库自身或把仓库包进去（词法 + 解析后两处调用同一判定）
+check_target_path() {
+  case "$1" in
+    "$REPO_ROOT"|"$REPO_ROOT"/*) echo "错误：目标不能是模板仓库自身或其子目录：$1" >&2; exit 3 ;;
+  esac
+  case "$REPO_ROOT" in
+    "$1"/*) echo "错误：模板仓库位于目标目录之内，无法安全复制：$REPO_ROOT" >&2; exit 3 ;;
+  esac
+}
+check_target_path "$DST_ABS"
 
-# ---- 第二步：创建父目录并规范化，再校验一次（覆盖符号链接等）----
+# ---- 第二步：解析父目录并校验一次（覆盖符号链接等）----
+# --dry-run 承诺不写任何文件，所以父目录不存在时只按词法路径校验与展示，不做 mkdir。
+# 真正创建父目录放到 dry-run 分支之后，创建后再规范化并复检一次。
 DST_PARENT=$(dirname "$DST_ABS")
-mkdir -p "$DST_PARENT"
-DST_PARENT=$(cd "$DST_PARENT" && pwd -P)
-DST="$DST_PARENT/$NAME"
-
-case "$DST" in
-  "$REPO_ROOT"|"$REPO_ROOT"/*) echo "错误：目标不能是模板仓库自身或其子目录：$DST" >&2; exit 3 ;;
-esac
-case "$REPO_ROOT" in
-  "$DST"/*) echo "错误：模板仓库位于目标目录之内，无法安全复制：$REPO_ROOT" >&2; exit 3 ;;
-esac
+if [ -d "$DST_PARENT" ]; then
+  DST_PARENT=$(cd "$DST_PARENT" && pwd -P)
+  DST="$DST_PARENT/$NAME"
+  check_target_path "$DST"
+else
+  DST="$DST_ABS"
+fi
 
 if [ -e "$DST" ] && [ "$FORCE" -ne 1 ] \
    && [ -n "$(find "$DST" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]; then
@@ -135,6 +138,12 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "(dry-run：不写入任何文件)"
   exit 0
 fi
+
+# ---- 非 dry-run：此时才创建父目录，再规范化复检一次（覆盖符号链接等）----
+mkdir -p "$DST_PARENT"
+DST_PARENT=$(cd "$DST_PARENT" && pwd -P)
+DST="$DST_PARENT/$NAME"
+check_target_path "$DST"
 
 # ---- 复制目录树 ----
 # 复制源是白名单：只有 template/ 下的内容会进新项目。
@@ -182,8 +191,11 @@ replace_placeholders() {
     }' "$1"
 }
 
-find "$DST" -type f ! -name '*.template-init.tmp' | while IFS= read -r f; do
-  if grep -F -q '{{' "$f" 2>/dev/null; then
+# 只改文本文件，并跳过 .git：
+#   - grep -I 把含 NUL 的二进制视作不匹配，避免 awk 重写损坏图片 / 字体 / 压缩对象
+#   - --force 复用时目标里已有 .git/，占位符替换不得碰版本库内部
+find "$DST" \( -name .git -prune \) -o -type f ! -name '*.template-init.tmp' -print | while IFS= read -r f; do
+  if grep -I -F -q '{{' "$f" 2>/dev/null; then
     tmp="$f.template-init.tmp"
     replace_placeholders "$f" > "$tmp" && mv "$tmp" "$f"
   fi
@@ -202,6 +214,10 @@ if ! git config user.email >/dev/null 2>&1; then
 fi
 
 git add -A
-git commit -q -m "chore: initialize project from template"
+# --force 复用已有项目时若内容无变化，git commit 会以「无内容可提交」返回 1；
+# 没有暂存差异时跳过提交，不让已完成的复制以失败收场。
+if ! git diff --cached --quiet; then
+  git commit -q -m "chore: initialize project from template"
+fi
 
 echo "✓ 已创建 $DST（独立 git 仓库，默认分支 $BRANCH，占位符已替换）"

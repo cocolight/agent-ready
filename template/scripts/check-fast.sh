@@ -54,10 +54,23 @@ if [ -f AGENTS.md ]; then
   fi
 fi
 
+# 按字符计数：同一条中文在 UTF-8 下 1 字符 3 字节，必须用按字符的 wc -m。
+# 逐个探测可用的 UTF-8 locale（C.UTF-8 在 macOS 上不存在），避免硬编码后按字节误报；
+# 都不可用时退回当前环境计数，C locale 下按字节只严不松，不会放过超长条目。
+utf8_wc_m() {
+  for loc in C.UTF-8 C.utf8 en_US.UTF-8; do
+    if [ "$(printf '\344\270\255' | LC_ALL="$loc" wc -m 2>/dev/null | tr -d ' ')" = "1" ]; then
+      LC_ALL="$loc" wc -m
+      return 0
+    fi
+  done
+  wc -m
+}
+
 # 2. CHANGELOG 条目体积：条目即发布说明
 if [ -f CHANGELOG.md ]; then
   long=$(grep '^[[:space:]]*- ' CHANGELOG.md 2>/dev/null | while IFS= read -r line; do
-           n=$(printf '%s' "$line" | LC_ALL=C.UTF-8 wc -m | tr -d ' ')
+           n=$(printf '%s' "$line" | utf8_wc_m | tr -d ' ')
            [ "$n" -le 150 ] || printf '%s 字符：%s\n' "$n" "$line"
          done) || true
   if [ -z "$long" ]; then
