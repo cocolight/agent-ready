@@ -32,11 +32,12 @@ cd my-project
 
 - 复制 [`template/`](template/) 下的全部内容到新路径（**白名单**：工具层文件物理上不在 `template/` 里，因此无需维护排除清单）；复制阶段跳过所有 `.gitkeep` 占位文件（在复制阶段跳过，不是复制后再删）；
 - 把 `{{PROJECT_NAME}}` 与 `{{YEAR}}` 占位符替换为实际值；
+- 默认把 `LICENSE` 写成 MIT 正文；加 `--ask-license` 时改写为「许可证待选定」通知，生成后由 AI 助手首次会话询问使用者选定，再整份替换；
 - 在新目录 `git init`（默认分支 `main`，可用 `--branch master` 指定）并创建首次提交。
 
 若 `template/` 目录不存在（例如克隆不完整、稀疏检出），脚本以退出码 5 硬失败并提示仓库结构损坏 —— 它**不会**回退到「复制仓库根目录」，因为那会把工具层文件混进你的新项目。
 
-选项：`--dry-run`（只看将做什么，不写文件）、`--force`（允许写入非空目录）、`--branch <名称>`（默认分支名，默认 `main`，沿用 `master` 的仓库传 `master`；非法分支名直接拒绝）。
+选项：`--dry-run`（只看将做什么，不写文件）、`--force`（允许写入非空目录）、`--branch <名称>`（默认分支名，默认 `main`，沿用 `master` 的仓库传 `master`；非法分支名直接拒绝）、`--ask-license`（不预置 MIT 正文，`LICENSE` 写为「许可证待选定」通知，由 AI 询问用户选定后整份替换）。
 
 ## 手动使用（不用脚本）
 
@@ -71,7 +72,7 @@ cd my-project
 | `.agents/skills/README.md` | AI skill 的契约与工具映射 |
 | `.agents/skills/project-onboarding/SKILL.md` | 流程型 skill：新项目按开工清单填到可开发（模板只预置流程型，不预置内容型） |
 | `logs/README.md` | 探索日志格式（目标 / 改动 / 结论）与归档规则 |
-| `LICENSE` | MIT 许可证正文（年份与项目名已由脚本填好） |
+| `LICENSE` | 默认是 MIT 许可证正文（年份与项目名已由脚本填好）；加 `--ask-license` 时为「许可证待选定」通知，由 AI 询问选定后整份替换 |
 | `THIRD-PARTY.md` | 第三方依赖许可证记录（每引入一个直接依赖须登记：许可证 / 用途 / 是否随分发） |
 | `.gitignore` / `.gitattributes` | 依赖忽略规则；强制库内 LF，防止脚本在 Windows 被检出为 CRLF |
 | `.github/workflows/build.yml` | CI 门禁骨架：快速门禁 + 发版守卫（安装依赖 step 在填实前是硬失败） |
@@ -79,7 +80,7 @@ cd my-project
 | `.githooks/pre-commit` `.githooks/pre-push` | 提交前跑 `scripts/check-fast.sh`、推送前只挂本机增强；两者都按存在性调用 `~/.config/ai-hooks/*.sh`（需 `git config core.hooksPath .githooks`，契约见 `.agents/local-tooling.md`） |
 | `scripts/check-all.sh` | 门禁 + 测试 + Lint 一条命令跑完，与 CI 同源 |
 | `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、路由表、命令引用），本地钩子与 CI 共用 |
-| `scripts/check-ready.sh` | 就绪检查：待填项 / CI 三步 / README TODO / ROADMAP 占位 / 示例表 |
+| `scripts/check-ready.sh` | 就绪检查：待填项 / CI 三步 / README TODO / ROADMAP 占位 / 示例表 / 许可证是否选定 |
 | `scripts/spec-draft.sh` | 规格草稿生成：只搬运素材，状态固定 draft |
 | `scripts/log-archive.sh` | 合并已 baseline 模块的探索日志并删分文件（日志须已提交，否则退出码 5 拒绝） |
 | `scripts/context-budget.sh` | 算一次任务的最小读取集与行数 |
@@ -103,7 +104,7 @@ cd my-project
 
 | # | 文件 | 改什么 | 怎么算改对 |
 |---|------|--------|-----------|
-| 1 | 代码骨架与依赖清单 | 用本项目技术栈的初始化方式落下骨架，再把项目名、版本、描述、许可证等元信息填成真实值 | 项目能构建 / 启动 |
+| 1 | 代码骨架与依赖清单 | 用本项目技术栈的初始化方式落下骨架，再把项目名、版本、描述、许可证等元信息填成真实值；若 `LICENSE` 仍是「许可证待选定」通知，先向使用者确认许可证并按通知整份替换、同步三处表述 | 项目能构建 / 启动 |
 | 2 | `AGENTS.md` | §0 把「一句话说明本项目做什么」写实；**§2 五行命令全部填上**（安装依赖 / 运行 / 测试 / Lint / 格式化检查）；**§8 坐标表全部填上**（每行指向唯一事实源的位置） | §2 与 §8 表里不再有「（待填）」 |
 | 3 | `README.md` | 开头的简介、`## 功能` 列表，以及 3 处 `<!-- TODO -->`（安装 / 运行 / 测试命令） | 文件里不再有 `TODO` |
 | 4 | `ROADMAP.md` | 写首批功能；每条「验收标准」必须**能被命令或明确检查验证**；「阶段」列按 `.agents/workflow.md` 填 | 每条你都能说出"怎么验证它完成了" |
@@ -145,7 +146,7 @@ git ls-files -s scripts/
 
 | 文件 | 为什么不能改 | 要变怎么办 |
 |------|------------|-----------|
-| `LICENSE` | MIT 正文是法律文本，逐字固定；开头的年份与项目名已由脚本填好 | 换许可证 = 整体替换成另一份官方文本，不做局部编辑 |
+| `LICENSE` | 许可证正文是法律文本，逐字固定；默认 MIT 已由脚本填好，`--ask-license` 生成的待选定通知须先问用户选定再整份替换 | 换许可证 = 整体替换成另一份官方文本，不做局部编辑 |
 | `.gitattributes` | 它强制库内 LF；改了会让 Windows 检出脚本变成 CRLF（报 `bad interpreter`） | 只增不改，且必须保留 `*.sh text eol=lf` |
 | `.agents/adr/` 中「已接受」的记录 | 决策记录的价值就在于不可篡改，改了就无从回溯当时为什么这样定；删除既有正文会被 `scripts/check-fast.sh` 拦 | 新增一条 ADR 说明变更，旧记录原样保留 |
 

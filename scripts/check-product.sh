@@ -99,6 +99,45 @@ else
   bad "template-init 失败后留下半成品目录：$FAIL_DST"
 fi
 
+# ---- 许可证：默认 MIT；--ask-license 留待 AI 询问 ----
+if grep -q '^MIT License' "$DST/LICENSE" && ! grep -q '许可证待选定' "$DST/LICENSE"; then
+  ok "默认产物 LICENSE 为 MIT 正文"
+else
+  bad "默认产物 LICENSE 不是 MIT 正文，或混入待选定通知"
+fi
+ASK_DST="$T/newproj-ask"
+if ./scripts/template-init.sh --ask-license "$ASK_DST" >/dev/null 2>&1; then
+  ok "--ask-license 生成产物"
+else
+  bad "--ask-license 生成失败"
+fi
+if grep -q '许可证待选定' "$ASK_DST/LICENSE" 2>/dev/null && ! grep -q '^MIT License' "$ASK_DST/LICENSE" 2>/dev/null; then
+  ok "--ask-license 产物的 LICENSE 是待选定通知"
+else
+  bad "--ask-license 产物的 LICENSE 不是待选定通知"
+fi
+if grep -rqE '\{\{[A-Z_]+\}\}' "$ASK_DST" --exclude-dir=.git 2>/dev/null; then
+  bad "--ask-license 产物出现未替换 / 非约定占位符"
+else
+  ok "--ask-license 产物无占位符残留"
+fi
+if ( cd "$ASK_DST" && ./scripts/check-ready.sh ) >"$T/ask-ready.out" 2>&1; then
+  bad "--ask-license 产物通过了就绪检查（许可证待选定应判未就绪）"
+elif grep -q '许可证待选定' "$T/ask-ready.out"; then
+  ok "--ask-license 产物未就绪，check-ready 指出许可证待选定"
+else
+  bad "--ask-license 产物的 check-ready 未指出许可证待选定"
+fi
+# 换掉许可证却没同步文档表述：check-ready 必须指出残留的 MIT 文案
+printf 'Apache License 2.0\n' > "$ASK_DST/LICENSE"
+if ( cd "$ASK_DST" && ./scripts/check-ready.sh ) >"$T/ask-ready-stale.out" 2>&1; then
+  bad "LICENSE 换成非 MIT 后，残留 MIT 文案的产物仍通过就绪检查"
+elif grep -q '仍写着 MIT' "$T/ask-ready-stale.out"; then
+  ok "许可证改为非 MIT 但文档未同步时，check-ready 指出残留 MIT 文案"
+else
+  bad "许可证改为非 MIT 后，check-ready 未指出残留 MIT 文案"
+fi
+
 # ---- 白名单反向断言：工具层文件不得进入产物 ----
 # 复制源是 template/，这些文件物理上就不在复制源里。
 # 不要把 .github/pull_request_template.md 加进本清单 —— 产物里有 payload 自带的同名文件。
