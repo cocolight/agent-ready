@@ -6,7 +6,7 @@
 
 ## 0. 本项目
 
-`ai-template-repository` —— 一个「面向 AI 协作开发」的项目模板，由两层组成：
+`agent-ready` —— 一个「面向 AI 协作开发」的项目模板，由两层组成：
 
 - **工具层**（仓库根）：本文件、README、TEMPLATE.md、生成脚本、CI、活文档示例
 - **数据层**（`template/`）：项目骨架，会被整目录复制进新项目
