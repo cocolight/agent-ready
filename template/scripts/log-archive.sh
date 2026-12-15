@@ -95,6 +95,15 @@ fi
 SHA=$(git rev-parse --short HEAD 2>/dev/null || printf 'unknown')
 TODAY=$(date +%Y-%m-%d)
 
+# 先写同目录临时文件再 mv：中断或写入失败不会留下半成品归档文件，
+# 否则半成品已存在，下次重跑会被「归档已存在」挡住。
+TMP_OUT="$OUT.tmp.$$"
+cleanup_tmp() { rm -f "$TMP_OUT"; }
+trap cleanup_tmp 0
+trap 'exit 129' 1
+trap 'exit 130' 2
+trap 'exit 143' 15
+
 {
   printf '%s\n' "# 归档：$MODULE 的 vibe 日志"
   printf '\n'
@@ -118,7 +127,8 @@ TODAY=$(date +%Y-%m-%d)
     printf '%s\n' "- 结论：${c:-（未记录）}"
     printf '\n'
   done
-} > "$OUT"
+} > "$TMP_OUT"
+mv "$TMP_OUT" "$OUT"
 
 for f in logs/*-"$MODULE"-*.md; do
   [ -f "$f" ] || continue

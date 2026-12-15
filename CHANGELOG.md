@@ -50,6 +50,10 @@
 - `log-archive.sh` 不再拼接文件列表，日志文件名含空格也能正常归档与删除；收尾提示不再误称原日志未提交
 - `check-example.sh` 测试计数文案改为「测试方法」（此前写「断言行」）
 - `ci.yml` 与 `build.yml` 的对比基准覆盖 push：取事件前提交（退回 `HEAD^`），ADR 只增不改断言直推也生效
+- `template-init.sh` 新建目标在复制或 git 初始化失败时回滚清理，不留半成品；`check-product.sh` 模拟提交失败断言
+- `log-archive.sh` 归档先写临时文件再 `mv`，中断不再留下半成品阻断重跑；`spec-draft.sh` 与它补齐信号中断清理
+- `template/scripts/check-fast.sh` 提示级按整行读 diff 路径、规格同步改按精确路径判定：空格文件名不拆词，`.md.bak` 不算规格
+- `context-budget.sh` 拒绝 0 预算（与「正整数」契约一致）；`check-ready.sh` 注释里的 §7 坐标表订正为 §8
 
 ## [0.7.0] - 2026-12-11
 

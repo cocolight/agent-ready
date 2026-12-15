@@ -172,7 +172,11 @@ BT=$(printf '\140')
 # 先写同目录临时文件再 mv：中途失败或中断不会留下半成品 —— 否则半成品已存在，
 # 下次重跑会被「拒绝覆盖」挡住。trap 兜底清理临时文件。
 TMP="$SPEC.tmp.$$"
-trap 'rm -f "$TMP"' 0
+cleanup_tmp() { rm -f "$TMP"; }
+trap cleanup_tmp 0
+trap 'exit 129' 1
+trap 'exit 130' 2
+trap 'exit 143' 15
 {
   printf '%s\n' "# 规格：$MODULE"
   printf '\n'

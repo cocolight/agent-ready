@@ -140,10 +140,31 @@ if [ "$DRY_RUN" -eq 1 ]; then
 fi
 
 # ---- 非 dry-run：此时才创建父目录，再规范化复检一次（覆盖符号链接等）----
+PARENT_CREATED=0
+if [ ! -d "$DST_PARENT" ]; then PARENT_CREATED=1; fi
 mkdir -p "$DST_PARENT"
 DST_PARENT=$(cd "$DST_PARENT" && pwd -P)
 DST="$DST_PARENT/$NAME"
 check_target_path "$DST"
+
+# 失败回滚：新建目标在复制或初始化 git 阶段失败时清理，避免留下半成品目录，
+# 让重跑被「目标已存在且非空」挡住。已存在的目录（含 --force 复用）不属于本次创建，不删。
+CREATED_DST=0
+rollback_on_fail() {
+  rc=$?
+  if [ "$rc" -ne 0 ] && [ "$CREATED_DST" -eq 1 ]; then
+    rm -rf "$DST" >/dev/null 2>&1 || true
+    printf '错误：生成中断，已清理本次新建的半成品目录：%s\n' "$DST" >&2
+  fi
+  if [ "$rc" -ne 0 ] && [ "$PARENT_CREATED" -eq 1 ]; then
+    rmdir "$DST_PARENT" >/dev/null 2>&1 || true
+  fi
+  exit "$rc"
+}
+trap rollback_on_fail 0
+trap 'exit 129' 1
+trap 'exit 130' 2
+trap 'exit 143' 15
 
 # ---- 复制目录树 ----
 # 复制源是白名单：只有 template/ 下的内容会进新项目。
@@ -159,7 +180,9 @@ check_target_path "$DST"
 # 实现说明：按目录树逐项复制（find 先输出目录、后输出其中的文件），
 # 因此"只含占位文件的空目录"（src/、tests/、scripts/）依然会被 mkdir 出来 ——
 # 目录约定留在产物里，占位文件不留。
+if [ -e "$DST" ]; then DST_EXISTED=1; else DST_EXISTED=0; fi
 mkdir -p "$DST"
+if [ "$DST_EXISTED" -eq 0 ]; then CREATED_DST=1; fi
 (
   cd "$TPL_DIR" && find . \
     \( -name .git -o -name .workbuddy -o -name .gitkeep \) -prune -o -print

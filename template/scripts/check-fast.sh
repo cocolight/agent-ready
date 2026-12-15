@@ -233,7 +233,8 @@ $empt"
         n = split(line, a, "|")
         print a[n]
       }' "$f" | sed "s/${BT}//g" | sed 's/[、，;；]/ /g' | tr -s ' ' '\n' | grep '::' || true)
-    for r in $refs; do
+    while IFS= read -r r; do
+      [ -n "$r" ] || continue
       file=${r%%::*}
       name=${r##*::}
       if [ ! -f "$file" ]; then
@@ -244,7 +245,9 @@ $f 引用 $r：文件 $file 不存在"
         ref_err="$ref_err
 $f 引用 $r：$file 里找不到 $name"
       fi
-    done
+    done <<EOF
+$refs
+EOF
   done
   if [ -z "$ref_err" ]; then
     ok "baseline 规格指向的测试都真实存在"
@@ -455,8 +458,10 @@ if [ "$HINTS" -eq 1 ]; then
     changed=$( { git diff --name-only HEAD 2>/dev/null || true
                  git diff --cached --name-only 2>/dev/null || true
                } | sort -u )
-    # shellcheck disable=SC2086
-    for p in $changed; do
+    # 按整行读路径：for 迭代会按空格拆词，把含空格路径误当成别的模块；
+    # 规格是否同期改也按精确路径判，.agents/specs/x.md.bak 不算 x 的规格。
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
       case "$p" in
         src/*) ;;
         *) continue ;;
@@ -466,11 +471,13 @@ if [ "$HINTS" -eq 1 ]; then
       case "$mod" in *.*) mod=${mod%%.*} ;; esac
       [ -n "$mod" ] || continue
       [ -f ".agents/specs/$mod.md" ] || continue
-      case "$changed" in
-        *".agents/specs/$mod.md"*) continue ;;
-      esac
+      if printf '%s\n' "$changed" | grep -qxF -- ".agents/specs/$mod.md"; then
+        continue
+      fi
       hint "$p 已改动，但 .agents/specs/$mod.md 未同期改动"
-    done
+    done <<EOF
+$changed
+EOF
   fi
 
   # 13d. 单篇文档超预算：文档变胖会稀释注意力，规格尤其

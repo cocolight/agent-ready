@@ -145,6 +145,33 @@ else
   ok "--no-hints 可关闭提示级"
 fi
 
+# 7b. 提示级检查按整行路径匹配：文件名含空格不得被拆词成别的模块。
+#     拆词后 src/parser extra.py 会变成 src/parser，误报 parser 未同步规格。
+printf '\n# 含空格路径\n' > "src/parser extra.py"
+git add -- "src/parser extra.py"
+out=$(./scripts/check-fast.sh 2>&1 || true)
+if printf '%s' "$out" | grep -q 'src/parser 已改动'; then
+  bad "含空格路径被拆词，误报 src/parser 未同步规格"
+else
+  ok "提示级按整行路径匹配（含空格文件名不拆词）"
+fi
+git rm -q --cached -- "src/parser extra.py" >/dev/null 2>&1 || true
+rm -f "src/parser extra.py"
+
+# 7c. 「已同步改规格」按精确路径判定：同前缀的 .md.bak 不算规格已改。
+printf '\n# 同前缀备份\n' > .agents/specs/parser.md.bak
+git add -- .agents/specs/parser.md.bak
+printf '\n# 只改实现，不动规格\n' >> src/parser.py
+out=$(./scripts/check-fast.sh 2>&1 || true)
+if printf '%s' "$out" | grep -q 'src/parser.py 已改动，但 .agents/specs/parser.md 未同期改动'; then
+  ok "规格同步提示按精确路径判定（.md.bak 不当作规格已改）"
+else
+  bad "同前缀的 .md.bak 被误判为规格已改，提示漏报"
+fi
+git checkout -- src/parser.py
+git rm -q --cached -- .agents/specs/parser.md.bak >/dev/null 2>&1 || true
+rm -f .agents/specs/parser.md.bak
+
 # 8. 日志归档：baseline 可归档、未建档拒绝、归档后不再提示
 printf '## 目标\n\n试一下\n\n## 改动\n\n取巧：列序写死\n\n## 结论\n\n成立\n' > logs/2026-12-10-summary-01.md
 SPACE_LOG="logs/2026-12-10-summary-01 extra.md"
@@ -175,7 +202,8 @@ else
 fi
 if [ -f logs/archive/summary.md ] && [ ! -f logs/2026-12-10-summary-01.md ] \
    && [ ! -f "$SPACE_LOG" ] \
-   && [ "$(grep -c '^### ' logs/archive/summary.md 2>/dev/null)" = "2" ]; then
+   && [ "$(grep -c '^### ' logs/archive/summary.md 2>/dev/null)" = "2" ] \
+   && [ -z "$(find logs/archive -name '*.tmp.*' -print -quit 2>/dev/null)" ]; then
   ok "归档文件已生成、原始分文件（含含空格文件名）已删除"
 else
   bad "归档结果不符（归档文件或原文件状态不对）"
@@ -196,6 +224,13 @@ if ./scripts/context-budget.sh summary 1 >/dev/null 2>&1; then
   bad "context-budget 超预算时仍返回 0（提示失效）"
 else
   ok "context-budget 超预算时以非零退出码提示"
+fi
+rc=0
+./scripts/context-budget.sh summary 0 >/dev/null 2>&1 || rc=$?
+if [ "$rc" -eq 2 ]; then
+  ok "context-budget 拒绝 0 预算（正整数约束）"
+else
+  bad "context-budget 预算 0 退出码 $rc，应为 2（只拦负数会漏 0）"
 fi
 
 # 10. 单篇文档超预算会提示（文档变胖稀释注意力）

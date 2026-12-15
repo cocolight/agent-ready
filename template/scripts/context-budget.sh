@@ -32,7 +32,7 @@ case "$module" in
 esac
 
 case "$budget" in
-  ''|*[!0-9]*) printf '错误：预算行数须为正整数：%s\n' "$budget" >&2; exit 2 ;;
+  ''|0|*[!0-9]*) printf '错误：预算行数须为正整数：%s\n' "$budget" >&2; exit 2 ;;
 esac
 
 lines() { [ -f "$1" ] && wc -l < "$1" | tr -d ' ' || printf '0'; }

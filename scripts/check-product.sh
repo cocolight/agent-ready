@@ -86,6 +86,19 @@ else
 fi
 rm -f "$DST/.git/placeholder-probe" "$BIN"
 
+# ---- 失败回滚：新建目标在初始化 git 阶段失败时不得留下半成品目录 ----
+# 用临时全局配置让 commit 触发不存在的签名程序；目标若未清理，下次重跑会被非空目录挡住。
+FAIL_DST="$T/failproj"
+printf '[commit]\n\tgpgsign = true\n[gpg]\n\tprogram = false\n' > "$T/gitconfig-fail"
+if GIT_CONFIG_GLOBAL="$T/gitconfig-fail" GIT_CONFIG_NOSYSTEM=1 \
+   ./scripts/template-init.sh "$FAIL_DST" >/dev/null 2>&1; then
+  bad "模拟 git commit 失败时 template-init 仍成功（测试前提失效）"
+elif [ ! -e "$FAIL_DST" ]; then
+  ok "template-init 生成失败时回滚新建目标，不留半成品"
+else
+  bad "template-init 失败后留下半成品目录：$FAIL_DST"
+fi
+
 # ---- 白名单反向断言：工具层文件不得进入产物 ----
 # 复制源是 template/，这些文件物理上就不在复制源里。
 # 不要把 .github/pull_request_template.md 加进本清单 —— 产物里有 payload 自带的同名文件。
