@@ -107,8 +107,8 @@ fi
 
 # 5. 命令引用：AGENTS.md §2 表里的脚本路径必须存在。
 #    写了命令却指向不存在的脚本，AI 只会照抄失败，或者谎称「已跑过」。
-#    只认反引号里以 ./ 或 scripts/ 开头的 token（`npm run x`、`make x` 由工具解析路径，不在此列）；
-#    解释器前缀（node / python / sh 等）之后的路径同样校验。含通配符的 token 是示例，跳过。
+#    只认反引号里以 ./ 或 scripts/ 开头的 token（由任务运行器解析路径的命令不在此列）。
+#    含通配符的 token 是示例，跳过。
 if [ -f AGENTS.md ]; then
   # 反引号写成八进制转义：单引号里直接写会被 shellcheck 判为命令替换（SC2016）
   BT=$(printf '\140')
@@ -119,9 +119,6 @@ if [ -f AGENTS.md ]; then
         # shellcheck disable=SC2086
         set -- $token
         p=${1:-}
-        case "$p" in
-          node|python|python3|bash|sh|deno|bun|pwsh) p=${2:-} ;;
-        esac
         case "$p" in
           *'*'*|*'{'*|*'<'*|*'$'*|*'~'*|'') continue ;;
         esac
@@ -260,14 +257,14 @@ $f 缺小节：## $sec"
 fi
 
 # 9. 探测配置：spec-draft.sh 依赖它找代码位置、抽符号、认测试。
-#    缺键会让草稿静默变成空壳，所以按阻断处理。
+#    只要求四个键名存在：初始是空模板，值由项目按技术栈填。删键按阻断处理；
+#    值为空时 spec-draft.sh 会报错退出，不会悄悄生成空草稿。
 CONF=.agents/spec-draft.conf
 if [ -f "$CONF" ]; then
   conf_bad=""
   for k in path_candidates symbol_re test_re test_block_prefix; do
-    v=$(sed -n "s/^$k=//p" "$CONF" | head -1 | tr -d '\r')
-    [ -n "$v" ] || conf_bad="$conf_bad
-$CONF 缺键或值为空：$k"
+    grep -q "^$k=" "$CONF" || conf_bad="$conf_bad
+$CONF 缺键：$k"
   done
   if [ -z "$conf_bad" ]; then
     ok "spec-draft.conf 键齐全"

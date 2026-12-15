@@ -138,7 +138,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 | `template/` 里的路径描述 | `TEMPLATE.md`「新项目开工清单」与「哪些文件不要改」 |
 | 根工具层文件的增 / 删 / 改名 | `README.md` 目录结构、`TEMPLATE.md`「不在你的项目里」；`scripts/check-product.sh` 的产物结构断言 |
 | `template/.agents/workflow.md` 的**状态定义或流程** | `template/AGENTS.md` §3/§4、`template/.agents/definition-of-done.md` 的「按模块状态的差异」、`logs/README.md` 的归档规则、`template/ROADMAP.md` 的「阶段」列、`template/.github/pull_request_template.md` 的「验收用例核对」 |
-| `template/.agents/spec-draft.conf` 的键名或语义 | `template/scripts/spec-draft.sh`、`template/scripts/check-fast.sh` 的配置断言、`template/.agents/extension-points.md` 的「换技术栈时改哪里」 |
+| `template/.agents/spec-draft.conf` 的键名或语义 | `template/scripts/spec-draft.sh`、`template/scripts/check-fast.sh` 的配置断言、`template/.agents/extension-points.md` 的「换技术栈时改哪里」、`example/*/.agents/spec-draft.conf` 的样例值 |
 | 脚本行为或选项 | `README.md` + `TEMPLATE.md` + `CONTRIBUTING.md` 三处描述一致 |
 | `scripts/check-fast.sh` / `check-product.sh` / `check-example.sh` 或 `.githooks/` | 两侧同步：工具层的做工具层检查、payload 的只做技术栈无关检查；断言不得复制进 `ci.yml`，那里只调用 `scripts/check-all.sh` |
 | `.githooks/` 的本地调用段或 `.agents/local-tooling.md` | 根与 `template/` 两侧薄壳保持同构（common → 事件名，存在才调用）；根 `AGENTS.md` §3 已写明本机增强不入库 |

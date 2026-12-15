@@ -171,6 +171,18 @@ else
   bad "仓库结构不符：$layout_bad"
 fi
 
+# 8b. template/ 技术栈中性：payload 是给任意技术栈新项目的能力，
+#     不得出现具体语言 / 工具链的硬编码（文档、脚本、配置、钩子、忽略规则都算）。
+#     语言相关样例只放 example/；spec-draft.conf 也只是空模板（值由项目自己填）。
+#     词表改动时同回合改 CONTRIBUTING.md「通用文件技术栈中性自检」。
+neutral_bad=$(grep -rniE 'python|pytest|ruff|pyproject|pip |\.py\b|cargo|rust\.?c?\b|clippy|rustfmt|\.rs\b|npm|node_modules|\bnode\b|deno|\bbun\b|typescript|\.ts\b|typer|slint|golang|go test|java\b|maven|gradle|junit|php\b|ruby\b|swift\b|kotlin|scala\b|dotnet|nuget|cmake|bazel|eslint|prettier|jest\b|vitest|webpack|__pycache__|\.venv\b|egg-info' template/ --exclude-dir=.git 2>/dev/null || true)
+if [ -z "$neutral_bad" ]; then
+  ok "template/ 技术栈中性（无语言 / 工具链硬编码）"
+else
+  bad "template/ 出现具体语言 / 工具链硬编码（样例应放 example/）：
+$neutral_bad"
+fi
+
 if [ "$fail" -ne 0 ]; then
   printf '\n工具层门禁未通过：修正后再提交。不要用 --no-verify 绕过。\n' >&2
   exit 1
