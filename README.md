@@ -1,4 +1,4 @@
-# ai-template-repository
+# agent-ready
 
 > 「面向 AI 协作开发」的项目模板 —— 用一条命令生成一个干净的新项目骨架。
 >
@@ -20,7 +20,7 @@
 
 ```bash
 # ① 克隆本模板到本地（目录名自取，示例为 my-project）
-git clone https://github.com/cocolight/ai-template-repository.git my-project
+git clone https://github.com/cocolight/agent-ready.git my-project
 
 # ② 进入模板仓库
 cd my-project
@@ -40,7 +40,7 @@ cd my-project
 ## 目录结构
 
 ```
-ai-template-repository/
+agent-ready/
 ├── README.md            # 本文件：仓库自述
 ├── AGENTS.md            # 维护本仓库的行为规则
 ├── TEMPLATE.md          # 模板使用手册：开工清单、哪些文件不能改

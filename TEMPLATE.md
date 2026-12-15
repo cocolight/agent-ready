@@ -8,7 +8,7 @@
 
 ```bash
 # ① 克隆模板仓库到本地（目录名自取，示例为 my-project；HTTPS 形式无需配置 SSH key）
-git clone https://github.com/cocolight/ai-template-repository.git my-project
+git clone https://github.com/cocolight/agent-ready.git my-project
 
 # ② 进入克隆下来的模板仓库
 cd my-project
@@ -20,7 +20,7 @@ cd my-project
 
 | 命令 | 作用 |
 |------|------|
-| `git clone https://github.com/cocolight/ai-template-repository.git my-project` | 把模板仓库克隆到本地 `my-project/`（此目录只是"蓝本"，用完可删） |
+| `git clone https://github.com/cocolight/agent-ready.git my-project` | 把模板仓库克隆到本地 `my-project/`（此目录只是"蓝本"，用完可删） |
 | `cd my-project` | 进入模板仓库；脚本按当前所在的仓库定位模板根，**必须在仓库内执行** |
 | `./scripts/template-init.sh ../my-app` | 以模板为蓝本，在 `../my-app` 生成新项目：复制 `template/` 下的内容、替换 `{{PROJECT_NAME}}`/`{{YEAR}}`、`git init -b <分支>`（默认 `main`）并创建首次提交 |
 
