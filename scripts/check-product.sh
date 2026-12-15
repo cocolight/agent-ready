@@ -23,8 +23,14 @@ DST="$T/newproj"
 printf '产物结构（scripts/check-product.sh）\n'
 
 # ---- 生成 ----
-./scripts/template-init.sh --dry-run "$T/dryrun" >/dev/null 2>&1 \
-  || bad "template-init.sh --dry-run 失败"
+# --dry-run 的契约是「不写入任何文件」：父目录不存在时连父目录也不能创建
+DRY_TARGET="$T/dryrun-parent/newproj"
+if ./scripts/template-init.sh --dry-run "$DRY_TARGET" >/dev/null 2>&1 \
+   && [ ! -e "$T/dryrun-parent" ] && [ ! -e "$DRY_TARGET" ]; then
+  ok "--dry-run 成功且不创建任何目录 / 文件"
+else
+  bad "template-init.sh --dry-run 失败，或创建了目录 / 文件（违反不写文件的契约）"
+fi
 if ./scripts/template-init.sh "$DST" >/dev/null 2>&1; then
   ok "template-init.sh 生成产物"
 else
@@ -63,6 +69,34 @@ if ./scripts/template-init.sh --branch 'bad..name' "$T/newproj-bad" >/dev/null 2
   bad "非法分支名未被拒绝"
 else
   ok "非法分支名被拒绝"
+fi
+
+# ---- --force 复用已有项目 ----
+# 占位符替换只改文本文件、不碰 .git：含 NUL 的二进制与版本库内部必须原样保留。
+BIN="$DST/blob.bin"
+printf 'abc\000{{PROJECT_NAME}}\000\377\376' > "$BIN"
+BIN_SUM=$(cksum < "$BIN")
+printf '{{PROJECT_NAME}}\n' > "$DST/.git/placeholder-probe"
+if ./scripts/template-init.sh --force "$DST" >/dev/null 2>&1 \
+   && [ "$(cksum < "$BIN")" = "$BIN_SUM" ] \
+   && grep -qF '{{PROJECT_NAME}}' "$DST/.git/placeholder-probe"; then
+  ok "--force 复用：二进制与 .git 内部不被占位符替换改写"
+else
+  bad "--force 复用改写了二进制文件或 .git 内部，或命令失败"
+fi
+rm -f "$DST/.git/placeholder-probe" "$BIN"
+
+# ---- 失败回滚：新建目标在初始化 git 阶段失败时不得留下半成品目录 ----
+# 用临时全局配置让 commit 触发不存在的签名程序；目标若未清理，下次重跑会被非空目录挡住。
+FAIL_DST="$T/failproj"
+printf '[commit]\n\tgpgsign = true\n[gpg]\n\tprogram = false\n' > "$T/gitconfig-fail"
+if GIT_CONFIG_GLOBAL="$T/gitconfig-fail" GIT_CONFIG_NOSYSTEM=1 \
+   ./scripts/template-init.sh "$FAIL_DST" >/dev/null 2>&1; then
+  bad "模拟 git commit 失败时 template-init 仍成功（测试前提失效）"
+elif [ ! -e "$FAIL_DST" ]; then
+  ok "template-init 生成失败时回滚新建目标，不留半成品"
+else
+  bad "template-init 失败后留下半成品目录：$FAIL_DST"
 fi
 
 # ---- 白名单反向断言：工具层文件不得进入产物 ----

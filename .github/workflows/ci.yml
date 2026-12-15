@@ -32,15 +32,29 @@ jobs:
       - name: ShellCheck
         run: shellcheck scripts/*.sh template/scripts/*.sh template/.githooks/* .githooks/*
 
-      # 对比基准取 merge-base，不取 base.sha：后者随默认分支前进变化，
+      # 对比基准：PR 取 merge-base，不取 base.sha —— 后者随默认分支前进变化，
       # 会把主分支已合并的改动（含对 ADR 的合法改动）算进本 PR。
-      - name: 计算对比基准（PR 用 merge-base）
-        if: github.event_name == 'pull_request'
+      # push 取事件前一个提交（before）：只认 HEAD 时工作区无 diff，
+      # 「ADR 只增不改」断言在直推场景会恒绿、等于关闭。
+      # 新分支 / 首次推送取不到 before 时退回 HEAD^，仍取不到才用 HEAD（无可比对历史）。
+      - name: 计算对比基准（PR 用 merge-base，push 用上一提交）
         id: diffbase
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: echo "ref=$(git merge-base "$BASE_SHA" "$HEAD_SHA")" >> "$GITHUB_OUTPUT"
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -eu
+          if [ "$EVENT" = "pull_request" ]; then
+            ref=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          elif git rev-parse --verify --quiet "$BASE_SHA^{commit}" >/dev/null 2>&1; then
+            ref=$BASE_SHA
+          elif git rev-parse --verify --quiet "$HEAD_SHA^" >/dev/null 2>&1; then
+            ref=$(git rev-parse "$HEAD_SHA^")
+          else
+            ref=$HEAD_SHA
+          fi
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
       # 全量验证全在 scripts/check-all.sh 里：工具层门禁 → 产物结构 → 共存示例 → shellcheck。
       # CI 只调用它，不做任何内联断言 —— 内联的断言本地复现不了，且会与脚本漂移。

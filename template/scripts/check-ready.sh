@@ -16,7 +16,7 @@ fail=0
 bad() { printf '  ✗ %s\n' "$1"; fail=1; }
 ok() { printf '  ✓ %s\n' "$1"; }
 
-# 1. AGENTS.md §2 命令表与 §7 坐标表的待填项
+# 1. AGENTS.md §2 命令表与 §8 坐标表的待填项
 if [ -f AGENTS.md ]; then
   n=$(grep -c '（待填' AGENTS.md 2>/dev/null || true)
   n=${n:-0}

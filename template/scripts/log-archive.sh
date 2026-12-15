@@ -19,6 +19,7 @@ usage() {
 只对 .agents/specs/<module>.md 状态为 baseline 的模块执行。
 
 原始全文不会消失：它在上一次提交的 git 历史里，归档文件头写明合并时的提交。
+原始分文件须已被 git 跟踪且没有未提交改动，否则拒绝归档（先提交再删）。
 EOF
 }
 
@@ -51,18 +52,37 @@ if [ "$st" != "baseline" ]; then
   exit 3
 fi
 
-files=""
 n=0
 for f in logs/*-"$MODULE"-*.md; do
   [ -f "$f" ] || continue
-  files="$files
-$f"
   n=$((n + 1))
 done
 
 if [ "$n" -eq 0 ]; then
   printf '没有需要归档的 %s 日志（logs/*-%s-*.md）。\n' "$MODULE" "$MODULE"
   exit 0
+fi
+
+# 归档会删除原始分文件，原文只能靠 git 历史找回：
+# 不在 git 仓库里、未跟踪或有未提交改动的日志，删除即永久丢失，必须先提交。
+if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  printf '错误：当前目录不是 git 仓库，删除原日志后无法恢复，拒绝归档。\n' >&2
+  exit 5
+fi
+dirty=""
+for f in logs/*-"$MODULE"-*.md; do
+  [ -f "$f" ] || continue
+  if ! git ls-files --error-unmatch -- "$f" >/dev/null 2>&1; then
+    dirty="$dirty
+$f（未纳入 git 跟踪）"
+  elif ! git diff --quiet HEAD -- "$f" 2>/dev/null; then
+    dirty="$dirty
+$f（有未提交改动）"
+  fi
+done
+if [ -n "$dirty" ]; then
+  printf '错误：以下日志尚未提交，归档删除后无法从 git 历史找回，先提交再归档：%s\n' "$dirty" >&2
+  exit 5
 fi
 
 mkdir -p logs/archive
@@ -75,6 +95,15 @@ fi
 SHA=$(git rev-parse --short HEAD 2>/dev/null || printf 'unknown')
 TODAY=$(date +%Y-%m-%d)
 
+# 先写同目录临时文件再 mv：中断或写入失败不会留下半成品归档文件，
+# 否则半成品已存在，下次重跑会被「归档已存在」挡住。
+TMP_OUT="$OUT.tmp.$$"
+cleanup_tmp() { rm -f "$TMP_OUT"; }
+trap cleanup_tmp 0
+trap 'exit 129' 1
+trap 'exit 130' 2
+trap 'exit 143' 15
+
 {
   printf '%s\n' "# 归档：$MODULE 的 vibe 日志"
   printf '\n'
@@ -86,8 +115,9 @@ TODAY=$(date +%Y-%m-%d)
   printf '\n'
   printf '%s\n' '---'
   printf '\n'
-  # shellcheck disable=SC2086
-  for f in $files; do
+  # 直接遍历 glob：文件名含空格也不会被拆词
+  for f in logs/*-"$MODULE"-*.md; do
+    [ -f "$f" ] || continue
     d=$(basename "$f" | cut -c1-10)
     g=$(awk '/^## 目标/ { insec = 1; next } /^## / { insec = 0 } insec && NF { print; exit }' "$f")
     c=$(awk '/^## 结论/ { insec = 1; next } /^## / { insec = 0 } insec && NF { print; exit }' "$f")
@@ -97,10 +127,13 @@ TODAY=$(date +%Y-%m-%d)
     printf '%s\n' "- 结论：${c:-（未记录）}"
     printf '\n'
   done
-} > "$OUT"
+} > "$TMP_OUT"
+mv "$TMP_OUT" "$OUT"
 
-# shellcheck disable=SC2086
-for f in $files; do rm -f "$f"; done
+for f in logs/*-"$MODULE"-*.md; do
+  [ -f "$f" ] || continue
+  rm -f "$f"
+done
 
 printf '✓ 已合并 %s 条日志到 %s，原始分文件已删除（全文见 git 历史 %s）\n' "$n" "$OUT" "$SHA"
-printf '  若尚未提交，请先 git add 再提交，否则原始内容不可恢复。\n'
+printf '  归档结果尚未提交：请 git add 后提交；原日志仍可从 %s 取回。\n' "$SHA"

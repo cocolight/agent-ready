@@ -44,7 +44,7 @@ fi
 if command -v python3 >/dev/null 2>&1; then
   if python3 -m unittest discover -s tests >/dev/null 2>&1; then
     n=$(python3 -m unittest discover -s tests -v 2>&1 | grep -c 'test_' || true)
-    ok "baseline 模块测试通过（$n 个断言行）"
+    ok "baseline 模块测试通过（$n 个测试方法）"
   else
     python3 -m unittest discover -s tests >&2 || true
     bad "baseline 模块测试未通过"
@@ -80,6 +80,11 @@ if grep -q '^- 模块状态：draft' .agents/specs/parser.md 2>/dev/null; then
   ok "草稿状态为 draft（脚本不得生成 baseline）"
 else
   bad "草稿状态不是 draft"
+fi
+if [ -z "$(find .agents/specs -name '*.tmp.*' -print -quit)" ]; then
+  ok "spec-draft 落盘后不留临时文件"
+else
+  bad "spec-draft 留下了临时文件（原子写入未清理）"
 fi
 # 脚本不代改清单（契约里写明是人工下一步）：这里照做，否则模块清单会与规格文件不一致
 BT=$(printf '\140')
@@ -140,8 +145,37 @@ else
   ok "--no-hints 可关闭提示级"
 fi
 
+# 7b. 提示级检查按整行路径匹配：文件名含空格不得被拆词成别的模块。
+#     拆词后 src/parser extra.py 会变成 src/parser，误报 parser 未同步规格。
+printf '\n# 含空格路径\n' > "src/parser extra.py"
+git add -- "src/parser extra.py"
+out=$(./scripts/check-fast.sh 2>&1 || true)
+if printf '%s' "$out" | grep -q 'src/parser 已改动'; then
+  bad "含空格路径被拆词，误报 src/parser 未同步规格"
+else
+  ok "提示级按整行路径匹配（含空格文件名不拆词）"
+fi
+git rm -q --cached -- "src/parser extra.py" >/dev/null 2>&1 || true
+rm -f "src/parser extra.py"
+
+# 7c. 「已同步改规格」按精确路径判定：同前缀的 .md.bak 不算规格已改。
+printf '\n# 同前缀备份\n' > .agents/specs/parser.md.bak
+git add -- .agents/specs/parser.md.bak
+printf '\n# 只改实现，不动规格\n' >> src/parser.py
+out=$(./scripts/check-fast.sh 2>&1 || true)
+if printf '%s' "$out" | grep -q 'src/parser.py 已改动，但 .agents/specs/parser.md 未同期改动'; then
+  ok "规格同步提示按精确路径判定（.md.bak 不当作规格已改）"
+else
+  bad "同前缀的 .md.bak 被误判为规格已改，提示漏报"
+fi
+git checkout -- src/parser.py
+git rm -q --cached -- .agents/specs/parser.md.bak >/dev/null 2>&1 || true
+rm -f .agents/specs/parser.md.bak
+
 # 8. 日志归档：baseline 可归档、未建档拒绝、归档后不再提示
 printf '## 目标\n\n试一下\n\n## 改动\n\n取巧：列序写死\n\n## 结论\n\n成立\n' > logs/2026-12-10-summary-01.md
+SPACE_LOG="logs/2026-12-10-summary-01 extra.md"
+cp logs/2026-12-10-summary-01.md "$SPACE_LOG"
 out=$(./scripts/check-fast.sh 2>&1 || true)
 if printf '%s' "$out" | grep -q '未归档日志'; then
   ok "提示级：baseline 有未归档日志会提醒"
@@ -150,12 +184,27 @@ else
 fi
 
 if ./scripts/log-archive.sh summary >/dev/null 2>&1; then
+  bad "log-archive 归档了未提交的日志（删除后原文无法从 git 历史找回）"
+elif [ -f logs/2026-12-10-summary-01.md ] && [ -f "$SPACE_LOG" ] && [ ! -e logs/archive/summary.md ]; then
+  ok "log-archive 拒绝未提交的日志，原文件与归档输出都不落地"
+else
+  bad "log-archive 拒绝后原日志被删或留下了归档文件"
+fi
+
+# 正常路径：日志提交后再归档，原文可从历史找回
+git add logs/2026-12-10-summary-01.md "$SPACE_LOG"
+git -c user.email=t@example.com -c user.name=t commit -q -m "test: archive fixture"
+
+if ./scripts/log-archive.sh summary >/dev/null 2>&1; then
   ok "log-archive 归档 baseline 模块"
 else
   bad "log-archive 归档失败"
 fi
-if [ -f logs/archive/summary.md ] && [ ! -f logs/2026-12-10-summary-01.md ]; then
-  ok "归档文件已生成、原始分文件已删除"
+if [ -f logs/archive/summary.md ] && [ ! -f logs/2026-12-10-summary-01.md ] \
+   && [ ! -f "$SPACE_LOG" ] \
+   && [ "$(grep -c '^### ' logs/archive/summary.md 2>/dev/null)" = "2" ] \
+   && [ -z "$(find logs/archive -name '*.tmp.*' -print -quit 2>/dev/null)" ]; then
+  ok "归档文件已生成、原始分文件（含含空格文件名）已删除"
 else
   bad "归档结果不符（归档文件或原文件状态不对）"
 fi
@@ -175,6 +224,13 @@ if ./scripts/context-budget.sh summary 1 >/dev/null 2>&1; then
   bad "context-budget 超预算时仍返回 0（提示失效）"
 else
   ok "context-budget 超预算时以非零退出码提示"
+fi
+rc=0
+./scripts/context-budget.sh summary 0 >/dev/null 2>&1 || rc=$?
+if [ "$rc" -eq 2 ]; then
+  ok "context-budget 拒绝 0 预算（正整数约束）"
+else
+  bad "context-budget 预算 0 退出码 $rc，应为 2（只拦负数会漏 0）"
 fi
 
 # 10. 单篇文档超预算会提示（文档变胖稀释注意力）
@@ -206,6 +262,19 @@ else
   bad "引用的测试被删掉，门禁仍绿（baseline 只是声明）"
 fi
 git checkout -- tests/test_summary.py
+
+# 11b. 测试名按字面整词匹配：正则通配形态的引用不得被当成「测试存在」而放过。
+cp .agents/specs/summary.md "$T/summary.spec.bak"
+sed 's/test_groups_by_date_and_sums_amount/test_.*/' .agents/specs/summary.md > "$T/summary.spec.tmp"
+mv "$T/summary.spec.tmp" .agents/specs/summary.md
+rc=0
+out=$(./scripts/check-fast.sh 2>&1) || rc=$?
+if [ "$rc" -ne 0 ] && printf '%s' "$out" | grep -q '找不到'; then
+  ok "测试名按字面整词匹配：通配符形态的引用不会被判为存在"
+else
+  bad "测试名被当正则解释：通配符引用让门禁误判测试存在"
+fi
+cp "$T/summary.spec.bak" .agents/specs/summary.md
 
 # 12. 示例仓库自身也要过结构门禁：示例是给人照抄的，抄错一步就是错的示范。
 #     这些断言此前完全没人跑 —— 示例的规格与日志可以任意漂移。
