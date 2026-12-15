@@ -14,6 +14,20 @@
 
 ### 新增
 
+-
+
+### 变更
+
+-
+
+### 修复
+
+-
+
+## [0.8.0] - 2026-12-15
+
+### 新增
+
 - `template/.github/pull_request_template.md` 增「验收用例核对」：`baseline` 模块改动的 PR 每条 AC 单独一行、作者本人勾选，勾不出回退 `draft`
 - `check-fast.sh` 新增断言：`baseline` 规格「对应测试」列指向的测试必须真实存在（解析 `文件::测试名`，核对文件与名字），此前只判该列非空
 - `check-example.sh` 固化对应负向用例：把被引用的测试改名后，门禁必须按预期变红
@@ -22,7 +36,6 @@
 - `.githooks/pre-commit` 末尾加本机增强调用段：按存在性执行 `~/.config/ai-hooks/{common,pre-commit}.sh`，缺失静默跳过，`AI_HOOKS_DISABLE=1` 关闭
 - 新增 `.githooks/pre-push`：只挂本机增强（覆盖率、依赖方向、语言 lint 等重活），仓库内断言不重复；根仓库同构新增
 - 新增 `.agents/local-tooling.md`：入库与留本地的四条判据、本机 hook 目录布局、本机脚本六条契约
--
 
 ### 变更
 
