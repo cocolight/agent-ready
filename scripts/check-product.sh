@@ -84,7 +84,7 @@ miss=""
 for f in README.md AGENTS.md ROADMAP.md CONTRIBUTING.md CHANGELOG.md LICENSE \
          THIRD-PARTY.md .gitignore .gitattributes \
          .github/workflows/build.yml .github/pull_request_template.md \
-         .githooks/pre-commit \
+         .githooks/pre-commit .githooks/pre-push \
          scripts/check-all.sh scripts/check-fast.sh scripts/check-ready.sh \
          scripts/spec-draft.sh scripts/log-archive.sh scripts/context-budget.sh \
          logs/README.md \
@@ -92,6 +92,7 @@ for f in README.md AGENTS.md ROADMAP.md CONTRIBUTING.md CHANGELOG.md LICENSE \
          .agents/specs/README.md .agents/test-cmd .agents/lint-cmd \
          .agents/architecture.md .agents/configuration.md .agents/definition-of-done.md \
          .agents/releasing.md .agents/extension-points.md .agents/skills/README.md \
+         .agents/local-tooling.md \
          .agents/skills/project-onboarding/SKILL.md \
          .agents/adr/README.md .agents/adr/0001-record-architecture-decisions.md \
          .agents/adr/0002-spec-draft-script.md; do
@@ -107,7 +108,7 @@ if [ "$n" -eq 1 ]; then ok "产物只有 build.yml 一个 workflow"; else bad "�
 # ---- 可执行位（Windows 上本地测不出，这里连权限一起验证）----
 for f in scripts/check-all.sh scripts/check-fast.sh scripts/check-ready.sh \
          scripts/spec-draft.sh scripts/log-archive.sh scripts/context-budget.sh \
-         .githooks/pre-commit; do
+         .githooks/pre-commit .githooks/pre-push; do
   if [ -x "$DST/$f" ]; then ok "可执行位 $f"; else bad "产物里 $f 没有可执行位"; fi
 done
 

@@ -20,6 +20,7 @@ THIRD-PARTY.md
 .agents/configuration.md
 .agents/definition-of-done.md
 .agents/extension-points.md
+.agents/local-tooling.md
 .agents/releasing.md
 .agents/adr/0001-record-architecture-decisions.md
 .agents/adr/0002-spec-draft-script.md
@@ -35,6 +36,7 @@ scripts/context-budget.sh
 scripts/log-archive.sh
 scripts/spec-draft.sh
 .githooks/pre-commit
+.githooks/pre-push
 .github/pull_request_template.md
 .github/workflows/build.yml
 .gitattributes

@@ -43,7 +43,13 @@
 
 - 小决策：`CHANGELOG.md` 条目末尾「（理由：一句话）」。
 - 重大、难以回退、或**被否决的方向**：新增一条 ADR（复制 `.agents/adr/template.md`），并在 `.agents/adr/README.md` 的索引加行。被否决的方向也要记，否则同一讨论会被反复重开。
-- 状态为「已接受」的记录不得修改，变更用新 ADR 标注取代关系。
+- 状态为「已接受」的记录不得修改（`scripts/check-fast.sh` 判），变更用新 ADR 标注取代关系。
+
+## 加一个本机能力（外部 skill / MCP / 重工具链）
+
+1. 先按 `local-tooling.md` 的判据定归属：纯文本可判 → 入库 `scripts/check-fast.sh`；依赖工具链、凭证、外部服务 → 本机。
+2. 本机脚本放 `~/.config/ai-hooks/<事件>.sh`（事件 = `common` / `pre-commit` / `pre-push`），遵守契约：只读、非交互、退出码 0 放行。
+3. 不入库的是实现、MCP 配置与厂商目录（`.claude/`、`.cursor/`）；需要共享的只是契约。
 
 ## 加一个 AI skill
 

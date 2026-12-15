@@ -21,6 +21,19 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+        with:
+          # ADR 只增不改断言要拿本次改动与基准比对，浅克隆取不到 merge-base
+          fetch-depth: 0
+
+      # 对比基准取 merge-base，不取 base.sha：后者随默认分支前进变化，
+      # 会把主分支已合并的改动（含对 ADR 的合法改动）算进本 PR。
+      - name: 计算对比基准（PR 用 merge-base）
+        if: github.event_name == 'pull_request'
+        id: diffbase
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: echo "ref=$(git merge-base "$BASE_SHA" "$HEAD_SHA")" >> "$GITHUB_OUTPUT"
 
       # 安装依赖是唯一必须由搭建者填的一步：CI 不知道你的运行时。
       # 骨架刚生成时 CI 必红，这是刻意的 —— 占位空转会制造「绿的空壳」，
@@ -33,6 +46,8 @@ jobs:
       # 门禁 + 测试 + Lint 都在这一个脚本里，本地跑同一条命令结果一致。
       # 测试与 Lint 的具体命令在 .agents/test-cmd、.agents/lint-cmd 各填一行。
       - name: 门禁与测试
+        env:
+          CHECK_FAST_DIFF_BASE: ${{ steps.diffbase.outputs.ref || 'HEAD' }}
         run: ./scripts/check-all.sh
 
   # 门禁：feat/fix 改了代码却没更新 CHANGELOG，就拦下（防「CHANGELOG 欠账」）。

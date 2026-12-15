@@ -33,6 +33,7 @@
 | 19 | 预置第一个流程型 skill：项目开工 | done | `template/.agents/skills/project-onboarding/SKILL.md` 在 `AGENTS.md` §1 路由表内；`check-fast.sh` 断言正文 ≤80 行且引用路径存在；payload 双向一致 |
 | 20 | 收拾审计剩下的 P2：死链豁免、预算对齐、TEMPLATE 体积 | done | 死链检查对「链接」与「反引号举例」分别判定，负向实测三种情形均按预期；`context-budget` 中文不再错位；`TEMPLATE.md` 279 → 190 行，维护细节在 `CONTRIBUTING.md` |
 | 21 | 补「验收用例 → 测试」存在性断言，让 baseline 名副其实 | done | 删掉被引用的测试后 `check-fast.sh` 报「找不到」并退出 1（负向用例固化在 `check-example.sh`）；两个示例的 baseline 规格照旧通过 |
+| 22 | 本机增强薄壳：钩子调本机脚本，能力不入库 | done | 钩子四态实测（无本地脚本静默 / 返回 1 阻断 / `AI_HOOKS_DISABLE=1` 放行 / pre-push 只挂本地）；`local-tooling.md` 进路由表、payload 与产物正向断言；覆盖率闸以本机脚本实测通过 100%、未覆盖代码在阈值 100 下阻断 |
 
 ## 已知取舍
 

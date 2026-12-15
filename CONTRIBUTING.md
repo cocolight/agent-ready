@@ -102,6 +102,8 @@ grep -rn -i -e cargo -e pyproject -e pytest -e ruff -e "npm " -e "pip " \
    find "$T/proj" -maxdepth 1 -mindepth 1 -not -name '.git' | sort
    ```
 
+钩子分两段：前段跑仓库内断言，后段按存在性调用 `~/.config/ai-hooks/{common,pre-commit,pre-push}.sh`（本机增强，实现不入库；判据见 `template/.agents/local-tooling.md`）。没有本地脚本时后段静默跳过。
+
 克隆后安装一次钩子，让 `git commit` 自动跑结构门禁（`--no-verify` 能绕过，不要用）：
 
 ```bash

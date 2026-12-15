@@ -64,7 +64,8 @@ cd my-project
 | `.agents/architecture.md` | 架构与代码约定（含分层、参考实现索引、腐化信号） |
 | `.agents/configuration.md` | 仓库与项目配置说明（环境 / Git / 行尾 / 门禁脚本分工 / CI / 分支保护 / 依赖安全 / 文档站） |
 | `.agents/definition-of-done.md` | 完成定义（DoD）+ 按类型与按模块状态的差异 + 测试质量基线 |
-| `.agents/extension-points.md` | 「要加 X 改哪里」：转规格 / 换技术栈 / 加规则 / 文档 / CI 检查 / 决策 / skill |
+| `.agents/extension-points.md` | 「要加 X 改哪里」：转规格 / 换技术栈 / 加规则 / 文档 / CI 检查 / 决策 / skill / 本机能力 |
+| `.agents/local-tooling.md` | 入库与留本地的边界：能力放哪、钩子怎么调本机脚本（`~/.config/ai-hooks/`）、本机脚本契约 |
 | `.agents/releasing.md` | 发版流程：前置条件、命名规则（tag / Release title / CHANGELOG 版本节）、升位判据、常见错误 |
 | `.agents/adr/` | 架构决策记录（含模板与两条记录：ADR 采用、规格草稿脚本） |
 | `.agents/skills/README.md` | AI skill 的契约与工具映射 |
@@ -75,7 +76,7 @@ cd my-project
 | `.gitignore` / `.gitattributes` | 依赖忽略规则；强制库内 LF，防止脚本在 Windows 被检出为 CRLF |
 | `.github/workflows/build.yml` | CI 门禁骨架：快速门禁 + 发版守卫（安装依赖 step 在填实前是硬失败） |
 | `.github/pull_request_template.md` | PR 描述骨架：做了什么 / 关联 ROADMAP 行与模块阶段 / 检查项 |
-| `.githooks/pre-commit` | 提交前门禁，调 `scripts/check-fast.sh`（需 `git config core.hooksPath .githooks`） |
+| `.githooks/pre-commit` `.githooks/pre-push` | 提交前跑 `scripts/check-fast.sh`、推送前只挂本机增强；两者都按存在性调用 `~/.config/ai-hooks/*.sh`（需 `git config core.hooksPath .githooks`，契约见 `.agents/local-tooling.md`） |
 | `scripts/check-all.sh` | 门禁 + 测试 + Lint 一条命令跑完，与 CI 同源 |
 | `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、路由表、命令引用），本地钩子与 CI 共用 |
 | `scripts/check-ready.sh` | 就绪检查：待填项 / CI 三步 / README TODO / ROADMAP 占位 / 示例表 |
@@ -146,7 +147,7 @@ git ls-files -s scripts/
 |------|------------|-----------|
 | `LICENSE` | MIT 正文是法律文本，逐字固定；开头的年份与项目名已由脚本填好 | 换许可证 = 整体替换成另一份官方文本，不做局部编辑 |
 | `.gitattributes` | 它强制库内 LF；改了会让 Windows 检出脚本变成 CRLF（报 `bad interpreter`） | 只增不改，且必须保留 `*.sh text eol=lf` |
-| `.agents/adr/` 中「已接受」的记录 | 决策记录的价值就在于不可篡改，改了就无从回溯当时为什么这样定 | 新增一条 ADR 说明变更，旧记录原样保留 |
+| `.agents/adr/` 中「已接受」的记录 | 决策记录的价值就在于不可篡改，改了就无从回溯当时为什么这样定；删除既有正文会被 `scripts/check-fast.sh` 拦 | 新增一条 ADR 说明变更，旧记录原样保留 |
 
 ### 二、可以补，但不得削弱
 
@@ -158,8 +159,9 @@ git ls-files -s scripts/
 | `.agents/releasing.md` | 命名三要素（tag `vX.Y.Z` / Release title 跟 tag / CHANGELOG 不带 `v`）是硬规则，不得改；只能按项目实际情况**追加**预发布等约定 |
 | `scripts/check-fast.sh` | 不得删断言、不得改成只警告。提示级检查（`⚠`）可以加，阻断级不能减 |
 | `scripts/check-ready.sh` | 不得删检查项；它只在配置阶段红，不影响日常提交 |
+| `.githooks/pre-commit` `.githooks/pre-push` | 不得删掉末尾的本机调用段，也不得把本机脚本实现搬进来；仓库内只留「调用」 |
 | `.agents/spec-draft.conf` | 可以按技术栈改三个键，但不得删除任一个键（`check-fast.sh` 会红）；它是配置，不是决策记录 |
-| `.github/workflows/build.yml` | 要填真实命令，但不得删掉 `scripts/check-all.sh` 调用与 `Release guard` job、不得改成 `\|\| true`、不得把未就绪的硬失败改回空转警告 |
+| `.github/workflows/build.yml` | 要填真实命令，但不得删掉 `scripts/check-all.sh` 调用、「计算对比基准」step 与 `Release guard` job、不得改成 `\|\| true`、不得把未就绪的硬失败改回空转警告 |
 | `.gitignore` | 可以追加语言相关规则，但不得删除密钥段（`.env`、`*.key`、`*.pem`） |
 
 确需调整流程类条文（例如 `CONTRIBUTING.md` 的分支策略）时，请在 PR 里写明理由，并同步 `AGENTS.md`，避免两份文档互相打架。

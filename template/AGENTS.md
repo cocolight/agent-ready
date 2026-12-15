@@ -30,6 +30,7 @@
 | 动手前查「要加 X 改哪里」 | `.agents/extension-points.md` |
 | 改动涉及既有架构取舍 | `.agents/adr/`（先读索引） |
 | 新项目刚生成，把骨架填到可开发 | `.agents/skills/project-onboarding/SKILL.md` |
+| 把外部能力（skill / MCP / 重工具链）接进来而不入库 | `.agents/local-tooling.md` |
 | 加或改 AI skill | `.agents/skills/README.md` |
 | 确认当前任务与验收标准 | `ROADMAP.md` |
 | 安装、运行、给使用者的说明 | `README.md`、`docs` 目录 |
@@ -90,7 +91,7 @@
 3. 大改动先确认：单次改动 > 5 个文件 或 > 200 行，先给方案，等确认再动手。
 4. 不得擅自 `git commit` / `push` / `push --tags` / `tag` / `rebase` / `reset` / `--force`、创建 Release、切分支或改远程；仅在明确要求时执行。**发版尤其如此**：tag 与 Release 面向使用者、发布后撤不干净，规则见 §3「发版」。
 5. 不得为了让检查「变绿」而修改 CI、hook、lint 配置或测试门禁。
-6. 不得修改 `.agents/adr/` 中「已接受」的记录；变更须新增 ADR。
+6. 不得修改 `.agents/adr/` 中「已接受」的记录（`scripts/check-fast.sh` 判）；变更须新增 ADR。
 7. 绝不提交密钥 / token / 私钥 / `.env`（用环境变量或仓库外文件）。
 
 **提醒级（须写明理由）**
