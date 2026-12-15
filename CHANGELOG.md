@@ -14,6 +14,7 @@
 
 ### 新增
 
+- `template/.github/pull_request_template.md` 增「验收用例核对」：`baseline` 模块改动的 PR 每条 AC 单独一行、作者本人勾选，勾不出回退 `draft`
 - `check-fast.sh` 新增断言：`baseline` 规格「对应测试」列指向的测试必须真实存在（解析 `文件::测试名`，核对文件与名字），此前只判该列非空
 - `check-example.sh` 固化对应负向用例：把被引用的测试改名后，门禁必须按预期变红
 - `check-fast.sh` 新增红线同步断言：根 `AGENTS.md` §4 条目数 ≥ payload 条数减 2 条专属，此前只判章节标题存在
@@ -25,6 +26,7 @@
 
 ### 变更
 
+- `template/.agents/workflow.md` §5/§7/§8、`definition-of-done.md`、`template/AGENTS.md` §5 DoD 同步 PR 级 AC 核对；根 `AGENTS.md` §8 矩阵补 PR 模板同步面
 - 根 `AGENTS.md` §4 补「含糊需求先提问」「上下文是预算」两条能力：payload 早有，工具层漏同步
 - `ci.yml` 与 `template/.github/workflows/build.yml` 传 PR 的 merge-base 作 ADR 比对基准（浅克隆取不到），`checkout` 改 `fetch-depth: 0`
 - `TEMPLATE.md` / `payload.txt` / 两份 `AGENTS.md` / `configuration.md` / `extension-points.md` / `README.md` / `CONTRIBUTING.md` 同步钩子两段式与本地增强边界
