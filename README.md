@@ -56,7 +56,8 @@ ai-template-repository/
 │   ├── check-example.sh # 共存示例：真跑规格草稿、日志归档与负向断言
 │   └── check-all.sh     # 一条命令跑完全部（CI 只调用它）
 ├── .githooks/
-│   └── pre-commit       # 提交前门禁（git config core.hooksPath .githooks）
+│   ├── pre-commit       # 提交前门禁 + 本机增强调用（git config core.hooksPath .githooks）
+│   └── pre-push         # 推送前：只挂本机增强
 ├── .github/
 │   ├── workflows/
 │   │   └── ci.yml       # 校验脚本 + 按改动范围跑 example/ 的 lint 与测试
@@ -65,9 +66,9 @@ ai-template-repository/
 └── template/            # ★ 项目骨架，整目录复制进新项目
     ├── README.md / AGENTS.md / ROADMAP.md / CONTRIBUTING.md / CHANGELOG.md
     ├── LICENSE / THIRD-PARTY.md / .gitignore / .gitattributes
-    ├── .agents/         # 工程协作文档：流程、规格、架构、配置、DoD、发版、扩展点、ADR、skills
+    ├── .agents/         # 工程协作文档：流程、规格、架构、配置、DoD、发版、扩展点、本地能力、ADR、skills
     ├── logs/            # 探索日志的格式契约（vibe 阶段）
-    ├── .githooks/       # 提交前门禁
+    ├── .githooks/       # pre-commit 门禁 + pre-push 本机增强挂点
     ├── .github/workflows/build.yml
     ├── scripts/         # check-all / check-fast / check-ready / spec-draft / log-archive / context-budget
     └── src/  tests/     # 空目录占位

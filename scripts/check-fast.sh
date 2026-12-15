@@ -146,7 +146,8 @@ for p in template/README.md template/AGENTS.md template/LICENSE \
          template/.agents/workflow.md template/.agents/spec-template.md \
          template/.agents/specs/README.md template/logs/README.md \
          template/scripts/check-all.sh template/.agents/spec-draft.conf \
-         template/.github/workflows/build.yml template/.githooks/pre-commit; do
+         template/.github/workflows/build.yml template/.githooks/pre-commit \
+         template/.githooks/pre-push; do
   [ -e "$p" ] || layout_bad="$layout_bad
 仓库结构异常，缺少：$p"
 done
@@ -160,7 +161,7 @@ done
 # build.yml 必须只在 template/ 下（留在根上会让本仓库跑一个空壳 job）
 [ ! -e .github/workflows/build.yml ] || layout_bad="$layout_bad
 build.yml 仍在根 .github/workflows/，必须移入 template/"
-for f in .github/workflows/ci.yml .githooks/pre-commit scripts/check-all.sh; do
+for f in .github/workflows/ci.yml .githooks/pre-commit .githooks/pre-push scripts/check-all.sh; do
   [ -e "$f" ] || layout_bad="$layout_bad
 工具层文件丢失：$f"
 done

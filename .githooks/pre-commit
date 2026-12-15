@@ -1,10 +1,20 @@
 #!/bin/sh
-# 提交前门禁：只跑 scripts/check-fast.sh（内部会先跑 template/ 那套），不自动修改任何文件。
+# 提交前门禁：仓库内断言（scripts/check-fast.sh，内部含 template/ 那套）+ 本机增强。
 #
 # 安装一次（每个 clone 都要做）：
 #   git config core.hooksPath .githooks
 #
-# 校验逻辑只有一份，在 scripts/check-fast.sh；CI 调同一个脚本。
+# 本文件位于工具层：断言仍只有一份，在 scripts/check-fast.sh；这里只多一段本地调用。
 set -eu
 root=$(git rev-parse --show-toplevel)
-exec "$root/scripts/check-fast.sh"
+cd "$root"
+./scripts/check-fast.sh
+
+if [ "${AI_HOOKS_DISABLE:-0}" != "1" ]; then
+  LOCAL_HOOKS="${AI_HOOKS_DIR:-$HOME/.config/ai-hooks}"
+  for h in common pre-commit; do
+    [ -f "$LOCAL_HOOKS/$h.sh" ] || continue
+    printf '[local] 执行 %s\n' "$LOCAL_HOOKS/$h.sh"
+    sh "$LOCAL_HOOKS/$h.sh" || { printf '[local] %s 未通过\n' "$LOCAL_HOOKS/$h.sh" >&2; exit 1; }
+  done
+fi

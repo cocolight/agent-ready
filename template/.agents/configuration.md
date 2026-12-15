@@ -75,7 +75,7 @@ git update-index --chmod=+x scripts/x.sh       # 修复
 | `.agents/skills/` | 可复用的 AI skill，按需自建（契约见 `skills/README.md`） |
 | `logs/` | 探索日志（`vibe` 阶段逐轮记录）；`logs/archive/` 放归档，由脚本创建 |
 | `scripts/` | 辅助脚本：check-all / check-fast / check-ready / spec-draft / log-archive / context-budget |
-| `.githooks/` | 本地 git 钩子，clone 后需执行一次 `git config core.hooksPath .githooks` |
+| `.githooks/` | 本地 git 钩子（`pre-commit` 门禁、`pre-push` 只挂本机增强），clone 后执行一次 `git config core.hooksPath .githooks` |
 | `.github/workflows/` | CI 工作流 |
 
 两个目录的边界只有一条判据：**不读它，AI 会做错事吗？** 会 → `.agents/`；不会 → `docs`。
@@ -99,6 +99,7 @@ git update-index --chmod=+x scripts/x.sh       # 修复
 
 测试与 Lint 的命令各写在 `.agents/test-cmd`、`.agents/lint-cmd`（一行，`#` 开头为注释）。
 CI 只调用 `check-all.sh`，不做内联命令：两处写同一份命令迟早会漂移。
+`.githooks/` 的两个钩子先跑 `check-fast.sh`，再按存在性调用 `~/.config/ai-hooks/` 下的本机脚本（判据与契约见 `local-tooling.md`）。
 
 `check-fast.sh` 是本地钩子与 CI 共用的唯一结构门禁。断言只增不减，
 不得为了让某次提交通过而放宽。它还输出**提示级检查**（带 `⚠`，不阻断提交）：

@@ -18,12 +18,17 @@
 - `check-example.sh` 固化对应负向用例：把被引用的测试改名后，门禁必须按预期变红
 - `check-fast.sh` 新增红线同步断言：根 `AGENTS.md` §4 条目数 ≥ payload 条数减 2 条专属，此前只判章节标题存在
 - `template/scripts/check-fast.sh` 新增断言：已接受 ADR 只增不改（删正文 / 整删 / 改名即红，状态行改被取代与纯新增放行），基准取 `CHECK_FAST_DIFF_BASE` 或 `HEAD`
+- `.githooks/pre-commit` 末尾加本机增强调用段：按存在性执行 `~/.config/ai-hooks/{common,pre-commit}.sh`，缺失静默跳过，`AI_HOOKS_DISABLE=1` 关闭
+- 新增 `.githooks/pre-push`：只挂本机增强（覆盖率、依赖方向、语言 lint 等重活），仓库内断言不重复；根仓库同构新增
+- 新增 `.agents/local-tooling.md`：入库与留本地的四条判据、本机 hook 目录布局、本机脚本六条契约
 -
 
 ### 变更
 
 - 根 `AGENTS.md` §4 补「含糊需求先提问」「上下文是预算」两条能力：payload 早有，工具层漏同步
 - `ci.yml` 与 `template/.github/workflows/build.yml` 传 PR 的 merge-base 作 ADR 比对基准（浅克隆取不到），`checkout` 改 `fetch-depth: 0`
+- `TEMPLATE.md` / `payload.txt` / 两份 `AGENTS.md` / `configuration.md` / `extension-points.md` / `README.md` / `CONTRIBUTING.md` 同步钩子两段式与本地增强边界
+- `check-product.sh` 与工具层 `check-fast.sh` 的清单、布局、可执行位断言补上新钩子与 `local-tooling.md`
 
 ### 修复
 

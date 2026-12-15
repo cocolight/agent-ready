@@ -1,0 +1,16 @@
+#!/bin/sh
+# 推送前钩子（工具层）：只挂本机增强，仓库内断言仍在 check-fast 与 CI。
+#
+# 没有本地脚本时什么都不跑；本机脚本契约见 template/.agents/local-tooling.md。
+set -eu
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+if [ "${AI_HOOKS_DISABLE:-0}" != "1" ]; then
+  LOCAL_HOOKS="${AI_HOOKS_DIR:-$HOME/.config/ai-hooks}"
+  for h in common pre-push; do
+    [ -f "$LOCAL_HOOKS/$h.sh" ] || continue
+    printf '[local] 执行 %s\n' "$LOCAL_HOOKS/$h.sh"
+    sh "$LOCAL_HOOKS/$h.sh" || { printf '[local] %s 未通过\n' "$LOCAL_HOOKS/$h.sh" >&2; exit 1; }
+  done
+fi

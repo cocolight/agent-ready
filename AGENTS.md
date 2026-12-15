@@ -47,6 +47,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 - 保护分支 `main`，禁止直接推送。
 - 主分支名不写死：本仓库是 `main`，生成的项目可用 `--branch master`；模板文档统一按「默认分支」表述，`ci.yml` 与 `build.yml` 的 push 触发同时监听 `main` / `master`。
 - 一个功能 = 一个 `feature/<名称>` 分支 = 一个 PR。
+- 本机增强（外部 skill / MCP / 重工具链）走 `~/.config/ai-hooks/`，不入库；钩子里只留调用段。判据与契约见 `template/.agents/local-tooling.md`。
 - **推 commit 前先 `gh pr view <n> --json state` 确认 PR 仍 OPEN**；已 merge 就不要再往旧分支 push（commit 会成孤儿、不进 main）。
 - 提交：Conventional Commits，type 用英文前缀（`feat`/`fix`/`docs`/`test`/`chore`/`refactor`/`ci`）；描述可用中文；标题总长 ≤ 72 字符。
 - 本仓库的架构决策只记在 `CHANGELOG.md`；**不维护工具层 ADR**（`template/.agents/adr/` 属生成物，不随工具层维护）。
@@ -140,6 +141,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 | `template/.agents/spec-draft.conf` 的键名或语义 | `template/scripts/spec-draft.sh`、`template/scripts/check-fast.sh` 的配置断言、`template/.agents/extension-points.md` 的「换技术栈时改哪里」 |
 | 脚本行为或选项 | `README.md` + `TEMPLATE.md` + `CONTRIBUTING.md` 三处描述一致 |
 | `scripts/check-fast.sh` / `check-product.sh` / `check-example.sh` 或 `.githooks/` | 两侧同步：工具层的做工具层检查、payload 的只做技术栈无关检查；断言不得复制进 `ci.yml`，那里只调用 `scripts/check-all.sh` |
+| `.githooks/` 的本地调用段或 `.agents/local-tooling.md` | 根与 `template/` 两侧薄壳保持同构（common → 事件名，存在才调用）；根 `AGENTS.md` §3 已写明本机增强不入库 |
 | 本地检查命令或门禁 | `CONTRIBUTING.md`「本地检查」→ `scripts/check-all.sh` → `.github/workflows/ci.yml`，三处必须一致 |
 | 发版（打 tag / 建 Release） | §3「发版」；根 `CHANGELOG.md` 的 `[Unreleased]` 改名为 `[X.Y.Z] - 日期`（不带 v）并补回空节点。`template/.agents/releasing.md` 是同一能力的详细版，**两处不得打架** |
 | 章节标题 / 编号 | 全仓扫一遍按「§N」引用本文件的地方（根 `AGENTS.md`、`CONTRIBUTING.md`、`TEMPLATE.md`） |
