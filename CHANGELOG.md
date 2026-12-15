@@ -26,6 +26,11 @@
 
 ### 变更
 
+- `template/.agents/spec-draft.conf` 改为四键空模板：语言默认值与样例移入 `example/`；`spec-draft.sh` 不再内置语言默认值，缺值报错退出，`check-fast.sh` 配置断言改为「键必须存在」
+- `template/.agents/test-cmd`、`lint-cmd` 去掉语言命令样例；`check-all.sh` 提示、`spec-draft.sh` 用法与注释、`spec-template.md` 测试路径样例改为语言无关
+- `template/.gitignore` 只留技术栈无关项，语言规则由项目追加；`template/.agents/local-tooling.md` 参考形态去语言与工具名
+- `template/scripts/check-fast.sh` 删去命令引用的解释器前缀白名单（不再认语言解释器名）
+- 根 `scripts/check-fast.sh` 新增「template/ 技术栈中性」断言（全树扫描、无豁免）；`CONTRIBUTING.md` 中性自检一节改为指向该断言并删掉 `spec-draft.conf` 例外
 - `template/.agents/workflow.md` §5/§7/§8、`definition-of-done.md`、`template/AGENTS.md` §5 DoD 同步 PR 级 AC 核对；根 `AGENTS.md` §8 矩阵补 PR 模板同步面
 - 根 `AGENTS.md` §4 补「含糊需求先提问」「上下文是预算」两条能力：payload 早有，工具层漏同步
 - `ci.yml` 与 `template/.github/workflows/build.yml` 传 PR 的 merge-base 作 ADR 比对基准（浅克隆取不到），`checkout` 改 `fetch-depth: 0`

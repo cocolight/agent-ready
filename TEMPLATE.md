@@ -59,7 +59,7 @@ cd my-project
 | `.agents/workflow.md` | 模块三阶段（vibe / draft / baseline）与状态迁移，本模板的流程核心 |
 | `.agents/spec-template.md` | 单份模块规格模板：目标 / 非目标 / 契约 / 边界 / 验收用例 / 变更记录 |
 | `.agents/specs/README.md` | 模块规格库的契约与人工维护的模块清单 |
-| `.agents/spec-draft.conf` | `spec-draft.sh` 的探测规则（找模块路径 / 抽符号 / 认测试），换技术栈只改这里 |
+| `.agents/spec-draft.conf` | `spec-draft.sh` 的探测规则（找模块路径 / 抽符号 / 认测试），初始为空模板，按技术栈填值；换技术栈只改这里 |
 | `.agents/test-cmd` `.agents/lint-cmd` | 测试与 Lint 命令各一行，`check-all.sh` 直接读 |
 | `.agents/architecture.md` | 架构与代码约定（含分层、参考实现索引、腐化信号） |
 | `.agents/configuration.md` | 仓库与项目配置说明（环境 / Git / 行尾 / 门禁脚本分工 / CI / 分支保护 / 依赖安全 / 文档站） |
@@ -160,7 +160,7 @@ git ls-files -s scripts/
 | `scripts/check-fast.sh` | 不得删断言、不得改成只警告。提示级检查（`⚠`）可以加，阻断级不能减 |
 | `scripts/check-ready.sh` | 不得删检查项；它只在配置阶段红，不影响日常提交 |
 | `.githooks/pre-commit` `.githooks/pre-push` | 不得删掉末尾的本机调用段，也不得把本机脚本实现搬进来；仓库内只留「调用」 |
-| `.agents/spec-draft.conf` | 可以按技术栈改三个键，但不得删除任一个键（`check-fast.sh` 会红）；它是配置，不是决策记录 |
+| `.agents/spec-draft.conf` | 四个键名不得删（`check-fast.sh` 会红），值按技术栈填、可先留空；它是配置，不是决策记录 |
 | `.github/workflows/build.yml` | 要填真实命令，但不得删掉 `scripts/check-all.sh` 调用、「计算对比基准」step 与 `Release guard` job、不得改成 `\|\| true`、不得把未就绪的硬失败改回空转警告 |
 | `.gitignore` | 可以追加语言相关规则，但不得删除密钥段（`.env`、`*.key`、`*.pem`） |
 

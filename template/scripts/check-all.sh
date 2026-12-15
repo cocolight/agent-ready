@@ -58,7 +58,7 @@ if [ -n "$test_cmd" ]; then
   fi
 elif [ -n "$has_tests" ]; then
   printf '  ✗ tests/ 下有测试文件，但 .agents/test-cmd 里没有命令\n'
-  printf '    填一行即可，例如：python3 -m unittest discover -s tests\n'
+  printf '    在 .agents/test-cmd 里填一行项目自己的测试命令\n'
   printf '    不能因为没配命令就当测试通过了 —— 那是假绿。\n'
   fail=1
 else

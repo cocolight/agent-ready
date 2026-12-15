@@ -20,7 +20,7 @@ usage() {
   --logs   探索日志目录，默认 logs
   -h       显示本帮助
 
-例: ./scripts/spec-draft.sh parser --code src/parser.py
+例: ./scripts/spec-draft.sh <module> [--code <代码位置>]
 EOF
 }
 
@@ -55,11 +55,12 @@ esac
 CONF=.agents/spec-draft.conf
 if [ ! -f "$CONF" ]; then
   echo "错误：缺少 $CONF（探测规则）。它由模板提供，负责找代码位置、抽符号、认测试。" >&2
-  echo "      从模板仓库取回该文件，或在项目内自行补一份 path_candidates / symbol_re / test_re。" >&2
+  echo "      从模板仓库取回该文件，或补齐 path_candidates / symbol_re / test_re / test_block_prefix。" >&2
   exit 2
 fi
 
-# 读配置：key=值，等号后整行即值；缺键用内置默认值。
+# 读配置：key=值，等号后整行即值。脚本不内置任何语言默认值 —— 缺值直接报错，
+# 不允许悄悄生成空草稿。
 conf_get() {
   sed -n "s/^$1=//p" "$CONF" 2>/dev/null | head -1 | tr -d '\r'
 }
@@ -67,9 +68,15 @@ PATH_CANDIDATES=$(conf_get path_candidates)
 SYMBOL_RE=$(conf_get symbol_re)
 TEST_RE=$(conf_get test_re)
 TEST_BLOCK_PREFIX=$(conf_get test_block_prefix)
-[ -n "$PATH_CANDIDATES" ] || PATH_CANDIDATES='src/%s.py src/%s'
-[ -n "$SYMBOL_RE" ] || SYMBOL_RE='^[[:space:]]*(def|class|function|fn|struct|func|type)[[:space:]]'
-[ -n "$TEST_RE" ] || TEST_RE='^[[:space:]]*(def test_|func Test|#\[test\])'
+missing=""
+[ -n "$PATH_CANDIDATES" ] || missing="$missing path_candidates"
+[ -n "$SYMBOL_RE" ] || missing="$missing symbol_re"
+[ -n "$TEST_RE" ] || missing="$missing test_re"
+if [ -n "$missing" ]; then
+  echo "错误：$CONF 缺值：$missing" >&2
+  echo "      这些是探测规则，按项目技术栈填写后再跑（写法见模板仓库 example/ 的 .agents/spec-draft.conf）。" >&2
+  exit 2
+fi
 
 SPEC=".agents/specs/$MODULE.md"
 if [ -e "$SPEC" ]; then
@@ -120,7 +127,7 @@ fi
 
 # ---- 素材：代码里的公开符号（机械抽取，是否算契约由人判断）----
 # 命中 test_block_prefix 之后的行不再算候选：内联测试不是对外契约。
-# 用字面前缀而不是正则，避免 #[cfg(test)] 里的方括号被当成字符类。
+# 用字面前缀而不是正则，避免前缀里的方括号被当成字符类。
 scan_syms() {
   awk -v sym="$SYMBOL_RE" -v blk="$TEST_BLOCK_PREFIX" '
     FNR == 1 { drop = 0 }

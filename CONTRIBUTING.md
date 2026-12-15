@@ -58,26 +58,11 @@ git update-index --chmod=+x scripts/*.sh .githooks/pre-commit \
 
 ## 通用文件技术栈中性自检
 
-`template/` 下的文件用于指导任何技术栈的新项目，不得出现具体语言 / 工具名；示例一律放 `example/`。
+`template/` 是给任意技术栈新项目的能力，不得出现具体语言 / 工具链的硬编码（文档、脚本、配置、钩子、忽略规则都算）；语言相关的样例只放 `example/`。
 
-```bash
-# 先确认待扫路径存在 —— grep 对不存在的路径会返回退出码 2，
-# 但 `|| echo OK` 照样执行，路径写错时这个检查会「假绿」
-for p in template/README.md template/AGENTS.md template/ROADMAP.md \
-         template/.agents template/CONTRIBUTING.md template/CHANGELOG.md \
-         template/.github/workflows/build.yml; do
-  [ -e "$p" ] || { echo "中性自检路径不存在：$p"; exit 1; }
-done
-
-grep -rn -i -e cargo -e pyproject -e pytest -e ruff -e "npm " -e "pip " \
-  template/README.md template/AGENTS.md template/ROADMAP.md template/CONTRIBUTING.md \
-  template/CHANGELOG.md template/.agents template/.github/workflows/build.yml \
-  || echo "OK: 通用文件保持技术栈中性"
-```
-
-> 扫描范围**只限 `template/`**。仓库根的 `AGENTS.md` §2 会列出本仓库 CI 的真实命令（`shellcheck` / `pytest` / `cargo` 等），那是正当的，不该被中性规则约束。
->
-> **例外：`.agents/spec-draft.conf`**。它按设计内置多语言路径与正则候选，供换技术栈时改一行覆盖 —— 它不指定项目用哪种语言，只在没有配置前给一个可用的默认值。因此中性自检扫的是「文档与配置项的表述」，不含这份探测配置。
+- 机械断言：`scripts/check-fast.sh` 的「技术栈中性」一段扫描 `template/` 全树（无豁免），命中即红，`./scripts/check-all.sh` 会跑。
+- 手工定位某条命中：`grep -rn <词> template/`。
+- 仓库根不受此约束：根 `AGENTS.md` §2 与 `ci.yml` 列的是本仓库 CI 的真实命令，属正当。
 
 ## 本地检查
 

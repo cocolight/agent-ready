@@ -15,6 +15,8 @@
 ## 换技术栈时改哪里
 
 - 探测规则（找模块路径、抽符号、认测试）：只改 `.agents/spec-draft.conf`，不改脚本。
+  它出厂是四个键名齐全的空模板 —— 新项目按所选技术栈填值（样例见模板仓库 `example/`）；
+  脚本不内置任何语言默认值，值为空直接报错。
 - 测试与 Lint 命令：只改 `.agents/test-cmd`、`.agents/lint-cmd` 各一行。
 - 分层与依赖方向的机器检查：在 `.github/workflows/build.yml` 的 `test` job 里加一步，不要写进 `check-fast.sh`（那是技术栈无关的结构门禁）。
 
