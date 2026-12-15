@@ -52,12 +52,9 @@ if [ "$st" != "baseline" ]; then
   exit 3
 fi
 
-files=""
 n=0
 for f in logs/*-"$MODULE"-*.md; do
   [ -f "$f" ] || continue
-  files="$files
-$f"
   n=$((n + 1))
 done
 
@@ -109,8 +106,9 @@ TODAY=$(date +%Y-%m-%d)
   printf '\n'
   printf '%s\n' '---'
   printf '\n'
-  # shellcheck disable=SC2086
-  for f in $files; do
+  # 直接遍历 glob：文件名含空格也不会被拆词
+  for f in logs/*-"$MODULE"-*.md; do
+    [ -f "$f" ] || continue
     d=$(basename "$f" | cut -c1-10)
     g=$(awk '/^## 目标/ { insec = 1; next } /^## / { insec = 0 } insec && NF { print; exit }' "$f")
     c=$(awk '/^## 结论/ { insec = 1; next } /^## / { insec = 0 } insec && NF { print; exit }' "$f")
@@ -122,8 +120,10 @@ TODAY=$(date +%Y-%m-%d)
   done
 } > "$OUT"
 
-# shellcheck disable=SC2086
-for f in $files; do rm -f "$f"; done
+for f in logs/*-"$MODULE"-*.md; do
+  [ -f "$f" ] || continue
+  rm -f "$f"
+done
 
 printf '✓ 已合并 %s 条日志到 %s，原始分文件已删除（全文见 git 历史 %s）\n' "$n" "$OUT" "$SHA"
-printf '  若尚未提交，请先 git add 再提交，否则原始内容不可恢复。\n'
+printf '  归档结果尚未提交：请 git add 后提交；原日志仍可从 %s 取回。\n' "$SHA"

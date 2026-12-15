@@ -169,6 +169,10 @@ CODEPATH=${CODE:-（待人工确认）}
 BT=$(printf '\140')
 
 # ---- 写草稿 ----
+# 先写同目录临时文件再 mv：中途失败或中断不会留下半成品 —— 否则半成品已存在，
+# 下次重跑会被「拒绝覆盖」挡住。trap 兜底清理临时文件。
+TMP="$SPEC.tmp.$$"
+trap 'rm -f "$TMP"' 0
 {
   printf '%s\n' "# 规格：$MODULE"
   printf '\n'
@@ -250,7 +254,8 @@ BT=$(printf '\140')
   printf '%s\n' '| 日期 | 变更 | 原因 |'
   printf '%s\n' '|---|---|---|'
   printf '%s\n' "| $TODAY | 由 spec-draft.sh 生成草稿 | 从现有代码与探索日志反向提炼 |"
-} > "$SPEC"
+} > "$TMP"
+mv "$TMP" "$SPEC"
 
 printf '✓ 已生成草稿：%s（状态 draft，%s 条日志素材）\n' "$SPEC" "$LOGN"
 cat <<EOF

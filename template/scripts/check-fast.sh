@@ -44,6 +44,11 @@ fail=0
 bad() { printf '  ✗ %s\n' "$1"; fail=1; }
 ok() { printf '  ✓ %s\n' "$1"; }
 
+# 规格头部的模块状态（读取第一处 `- 模块状态：draft|baseline` 并去空白）
+spec_status() {
+  grep -m1 '^- 模块状态：' "$1" 2>/dev/null | sed 's/^- 模块状态： *//' | tr -d ' ' || true
+}
+
 # 1. 常驻上下文体积：AGENTS.md 每次会话必读，体积即上下文预算
 if [ -f AGENTS.md ]; then
   n=$(wc -l < AGENTS.md | tr -d ' ')
@@ -162,7 +167,7 @@ if [ -d .agents/specs ]; then
       grep -q "^## $sec" "$f" || spec_err="$spec_err
 $f 缺小节：## $sec"
     done
-    st=$(grep -m1 '^- 模块状态：' "$f" | sed 's/^- 模块状态： *//' | tr -d ' ') || st=""
+    st=$(spec_status "$f")
     case "$st" in
       draft|baseline) ;;
       *) spec_err="$spec_err
@@ -183,7 +188,7 @@ $f 模块状态非法：'$st'（只能是 draft 或 baseline）" ;;
     case "$f" in
       */specs/README.md|*/specs/template.md) continue ;;
     esac
-    st=$(grep -m1 '^- 模块状态：' "$f" | sed 's/^- 模块状态： *//' | tr -d ' ') || st=""
+    st=$(spec_status "$f")
     [ "$st" = "baseline" ] || continue
     empt=$(awk '
       /^## 验收用例/ { insec = 1; next }
@@ -217,7 +222,7 @@ $empt"
     case "$f" in
       */specs/README.md|*/specs/template.md) continue ;;
     esac
-    st=$(grep -m1 '^- 模块状态：' "$f" | sed 's/^- 模块状态： *//' | tr -d ' ') || st=""
+    st=$(spec_status "$f")
     [ "$st" = "baseline" ] || continue
     refs=$(awk '
       /^## 验收用例/ { insec = 1; next }
@@ -234,7 +239,8 @@ $empt"
       if [ ! -f "$file" ]; then
         ref_err="$ref_err
 $f 引用 $r：文件 $file 不存在"
-      elif ! grep -qE "(^|[^[:alnum:]_])$name([^[:alnum:]_]|$)" "$file"; then
+      # -wF 按整词字面匹配：测试名含正则元字符（[ . 等）也不会被误解释
+      elif ! grep -qwF -- "$name" "$file"; then
         ref_err="$ref_err
 $f 引用 $r：$file 里找不到 $name"
       fi
@@ -297,7 +303,7 @@ if [ -d .agents/specs ] && [ -f .agents/specs/README.md ]; then
       */README.md|*/template.md) continue ;;
     esac
     mod=$(basename "$f" .md)
-    st=$(grep -m1 '^- 模块状态：' "$f" | sed 's/^- 模块状态： *//' | tr -d ' ') || st=""
+    st=$(spec_status "$f")
     # 用 awk 按表格列取值，避免在 shell 里转义竖线与反引号
     rowst=$(awk -F'|' -v mod="$mod" '
       /^\|/ {
@@ -334,7 +340,7 @@ $rev"
   fi
 fi
 
-# 12. skill 正文：只做编排，不做第二份文档。
+# 11. skill 正文：只做编排，不做第二份文档。
 #     判两件事：正文不超过 80 行；正文引用的路径真实存在。
 #     没有这两条的 skill 会慢慢长成第二份规则文档，然后与 .agents/ 打架。
 if [ -d .agents/skills ]; then
@@ -363,10 +369,11 @@ $f 引用了不存在的路径：$r"
   fi
 fi
 
-# 13. 已接受 ADR 只增不改：旧决策被静默改写，后来的人（与 AI）会照着错的记录干活。
+# 12. 已接受 ADR 只增不改：旧决策被静默改写，后来的人（与 AI）会照着错的记录干活。
 #     判法与红线 6 对齐 —— 唯一豁免是状态行本身：「已接受」改成「被 ADR-XXXX 取代」
 #     是约定的合法流转，只新增行（如标注取代关系）永远放行，删除任何既有正文都拦。
-#     基准：CHECK_FAST_DIFF_BASE（CI 传 PR 的 merge-base），默认 HEAD（本地 / pre-commit）。
+#     基准：CHECK_FAST_DIFF_BASE（CI 传 PR 的 merge-base / push 的上一提交），
+#     默认 HEAD（本地 / pre-commit）。
 #     边界：非 git 仓库或基准缺失时明示跳过，不当作通过。
 if [ -d .agents/adr ]; then
   adr_n=0
@@ -415,20 +422,20 @@ $del"
   fi
 fi
 
-# 11. 提示级检查：不阻断提交，只提醒。
+# 13. 提示级检查：不阻断提交，只提醒。
 #     判的是「动作有没有发生」，不是「做得对不对」—— 后者只能靠人，见 .agents/workflow.md。
 if [ "$HINTS" -eq 1 ]; then
   hint_n=0
   hint() { printf '  ⚠ %s\n' "$1"; hint_n=$((hint_n + 1)); }
 
-  # 10a. baseline 规格残留「待人工确认」：填了但没填实，最典型的假完成
-  # 10c. 已 baseline 但日志未归档：logs/ 是全仓库唯一会无限增长的目录
+  # 13a. baseline 规格残留「待人工确认」：填了但没填实，最典型的假完成
+  # 13b. 已 baseline 但日志未归档：logs/ 是全仓库唯一会无限增长的目录
   for f in .agents/specs/*.md; do
     [ -f "$f" ] || continue
     case "$f" in
       */specs/README.md|*/specs/template.md) continue ;;
     esac
-    st=$(grep -m1 '^- 模块状态：' "$f" | sed 's/^- 模块状态： *//' | tr -d ' ') || st=""
+    st=$(spec_status "$f")
     [ "$st" = "baseline" ] || continue
     mod=$(basename "$f" .md)
 
@@ -443,7 +450,7 @@ if [ "$HINTS" -eq 1 ]; then
     [ "$pending" -eq 0 ] || hint "$mod 已 baseline，但 logs/ 下仍有 $pending 条未归档日志：./scripts/log-archive.sh $mod"
   done
 
-  # 10b. 改了模块实现却没同期改规格。只对已建档模块检查：vibe 模块本来就没有规格。
+  # 13c. 改了模块实现却没同期改规格。只对已建档模块检查：vibe 模块本来就没有规格。
   if [ -d .git ] && command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
     changed=$( { git diff --name-only HEAD 2>/dev/null || true
                  git diff --cached --name-only 2>/dev/null || true
@@ -466,7 +473,7 @@ if [ "$HINTS" -eq 1 ]; then
     done
   fi
 
-  # 10d. 单篇文档超预算：文档变胖会稀释注意力，规格尤其
+  # 13d. 单篇文档超预算：文档变胖会稀释注意力，规格尤其
   for f in .agents/*.md .agents/specs/*.md; do
     [ -f "$f" ] || continue
     n=$(wc -l < "$f" | tr -d ' ')
@@ -477,7 +484,7 @@ if [ "$HINTS" -eq 1 ]; then
     [ "$n" -le "$lim" ] || hint "$f 有 $n 行（上限 $lim）：过程留给 logs/，决策留给 ADR，这里只留结论"
   done
 
-  # 10e. src 下模块未登记参考实现：相似组件各写一套的起点
+  # 13e. src 下模块未登记参考实现：相似组件各写一套的起点
   if [ -f .agents/architecture.md ]; then
     for p in src/*; do
       [ -e "$p" ] || continue

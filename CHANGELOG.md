@@ -45,6 +45,11 @@
 - `log-archive.sh` 拒绝归档未跟踪 / 有未提交改动的日志（退出码 5），保证删除分文件前原文已在 git 历史；`check-example.sh` 补正反用例
 - `template/scripts/check-fast.sh` 的 CHANGELOG 字符计数改为探测可用 UTF-8 locale，不再硬编码 `C.UTF-8`，修复 macOS 按字节误报
 - `README.md` 数据层描述去掉已移除的 `docs/`，改列 `.agents/` 与 `scripts/`
+- `spec-draft.sh` 先写临时文件再 `mv`，失败或中断不再留下半成品阻断下次重跑
+- `template/scripts/check-fast.sh` 抽出 `spec_status()` 去重状态解析、重排小节编号；「对应测试」名改 `grep -qwF` 字面整词匹配
+- `log-archive.sh` 不再拼接文件列表，日志文件名含空格也能正常归档与删除；收尾提示不再误称原日志未提交
+- `check-example.sh` 测试计数文案改为「测试方法」（此前写「断言行」）
+- `ci.yml` 与 `build.yml` 的对比基准覆盖 push：取事件前提交（退回 `HEAD^`），ADR 只增不改断言直推也生效
 
 ## [0.7.0] - 2026-12-11
 
