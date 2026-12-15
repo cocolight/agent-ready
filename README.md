@@ -33,7 +33,8 @@ cd my-project
 `git init`（默认分支 `main`）并创建首次提交。
 
 选项：`--dry-run`（只看将做什么）、`--force`（允许写入非空目录）、
-`--branch <名称>`（默认分支名，默认 `main`；沿用 `master` 的仓库传 `master`）、`-h`。
+`--branch <名称>`（默认分支名，默认 `main`；沿用 `master` 的仓库传 `master`）、
+`--ask-license`（不预置 MIT 正文，`LICENSE` 先写「许可证待选定」通知，由 AI 助手首次会话询问用户后整份替换）、`-h`。
 
 > 若你 fork 或改名了本模板，请把上面的克隆地址换成你自己的仓库地址。
 

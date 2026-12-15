@@ -78,6 +78,18 @@ if [ -f THIRD-PARTY.md ]; then
   fi
 fi
 
+# 7. 项目自身许可证：--ask-license 生成时是待选定通知，选完须换掉并同步文档表述
+if [ -f LICENSE ]; then
+  if grep -q '许可证待选定' LICENSE; then
+    bad "LICENSE 仍是「许可证待选定」通知：先向用户确认选哪个许可证，再整份替换为官方正文"
+  elif ! grep -q 'MIT License' LICENSE \
+       && grep -qE '本项目采用 MIT 许可证|（默认 MIT）' README.md CONTRIBUTING.md THIRD-PARTY.md 2>/dev/null; then
+    bad "LICENSE 已不是 MIT，但 README.md / CONTRIBUTING.md / THIRD-PARTY.md 仍写着 MIT：同步许可证表述"
+  else
+    ok "LICENSE 已选定（非待选定通知）"
+  fi
+fi
+
 if [ "$fail" -ne 0 ]; then
   printf '\n项目未就绪：以上未完成前，AI 不得声称「已跑过测试 / 检查」，验证结论须标注「未验证」。\n' >&2
   exit 1

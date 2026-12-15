@@ -15,14 +15,16 @@ description: 新项目由模板生成后，用它把骨架逐项填到可开发�
 
 ## 顺序（不要跳步）
 
-1. `AGENTS.md`：§0 写实一句话项目说明；§2 五行命令换成真实命令；§8 坐标表每行指向唯一事实源。
-2. `.agents/test-cmd` 与 `.agents/lint-cmd`：各写一行；写完 `./scripts/check-all.sh` 应能看到这两步真在跑。
-3. `.github/workflows/build.yml`：「安装依赖（未就绪）」step 换成真实命令。判据是 `./scripts/check-ready.sh` 不再报它，**不要只把 step 名里的「（未就绪）」去掉**。
-4. `README.md`：三处 `<!-- TODO -->` 换成安装 / 运行 / 测试命令。
-5. `ROADMAP.md`：写首批功能，「阶段」列按 `.agents/workflow.md` 判，新模块一律从 `vibe` 起。
-6. `THIRD-PARTY.md`：换掉示例行，按实际直接依赖登记；确实没有依赖就把示例行改成「暂无直接依赖」。
-7. `CONTRIBUTING.md`：「本地检查」与 `AGENTS.md` §2 逐字一致。
-8. GitHub 设置（不是文件）：启用 Actions、Workflow permissions 收紧为只读、默认分支开保护，required check 名等于 job 名 `test`。
+1. 许可证：`LICENSE` 若仍是「许可证待选定」通知，**先向用户列出通知里的选项再问选哪个**，不要替用户默认。
+   按选择把 `LICENSE` 整份替换为官方正文，并同步 `README.md`、`CONTRIBUTING.md`、`THIRD-PARTY.md` 的表述；已是正文则跳过。
+2. `AGENTS.md`：§0 写实一句话项目说明；§2 五行命令换成真实命令；§8 坐标表每行指向唯一事实源。
+3. `.agents/test-cmd` 与 `.agents/lint-cmd`：各写一行；写完 `./scripts/check-all.sh` 应能看到这两步真在跑。
+4. `.github/workflows/build.yml`：「安装依赖（未就绪）」step 换成真实命令。判据是 `./scripts/check-ready.sh` 不再报它，**不要只把 step 名里的「（未就绪）」去掉**。
+5. `README.md`：三处 `<!-- TODO -->` 换成安装 / 运行 / 测试命令。
+6. `ROADMAP.md`：写首批功能，「阶段」列按 `.agents/workflow.md` 判，新模块一律从 `vibe` 起。
+7. `THIRD-PARTY.md`：换掉示例行，按实际直接依赖登记；确实没有依赖就把示例行改成「暂无直接依赖」。
+8. `CONTRIBUTING.md`：「本地检查」与 `AGENTS.md` §2 逐字一致。
+9. GitHub 设置（不是文件）：启用 Actions、Workflow permissions 收紧为只读、默认分支开保护，required check 名等于 job 名 `test`。
 
 ## 完成判据
 

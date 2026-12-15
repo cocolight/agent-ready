@@ -1,36 +1,43 @@
 #!/bin/sh
 # template-init.sh — 从本模板生成一个干净的新项目
 #
-# 用法: ./scripts/template-init.sh [--dry-run] [--force] [--branch <名称>] <新项目路径>
+# 用法: ./scripts/template-init.sh [--dry-run] [--force] [--branch <名称>] [--ask-license] <新项目路径>
 # 例:   ./scripts/template-init.sh ../my-new-app
 #       ./scripts/template-init.sh --branch master ../my-new-app
+#       ./scripts/template-init.sh --ask-license ../my-new-app
 #
 # 行为:
 #   - 复制 template/ 目录下的全部内容（白名单：只有 template/ 里的东西会进新项目）
 #   - 复制阶段即跳过 .gitkeep 占位文件（模板仓库自身保留它们）；
 #     只含占位文件的空目录（src / tests / scripts）仍会保留，只是里面没有占位文件
 #   - 把 {{PROJECT_NAME}} 与 {{YEAR}} 占位符替换为实际值
+#   - LICENSE 默认预置 MIT 正文；加 --ask-license 时改写为「许可证待选定」通知，
+#     由 AI 助手在首次会话询问使用者选定后整份替换
 #   - 在新目录初始化独立 git 仓库（默认分支 main，可用 --branch 指定 master）并做首次提交
 set -eu
 
 usage() {
   cat <<'EOF'
-用法: template-init.sh [--dry-run] [--force] [--branch <名称>] <新项目路径>
+用法: template-init.sh [--dry-run] [--force] [--branch <名称>] [--ask-license] <新项目路径>
 
   --dry-run         只显示将做什么，不写入任何文件
   --force           允许写入已存在且非空的目标目录
   --branch <名称>   新仓库的默认分支名，默认 main；沿用 master 的仓库传 master
+  --ask-license     不预置 MIT 正文，LICENSE 写为「许可证待选定」通知，
+                    由 AI 助手在首次会话询问使用者后整份替换
   -h, --help        显示本帮助
 EOF
 }
 
 DRY_RUN=0
 FORCE=0
+ASK_LICENSE=0
 BRANCH=main
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1; shift ;;
     --force)   FORCE=1; shift ;;
+    --ask-license) ASK_LICENSE=1; shift ;;
     --branch)
       [ "$#" -ge 2 ] || { echo "错误：--branch 需要一个分支名" >&2; exit 2; }
       BRANCH=$2; shift 2 ;;
@@ -43,7 +50,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-[ "$#" -eq 1 ] || { echo "用法: $0 [--dry-run] [--force] [--branch <名称>] <新项目路径>" >&2; exit 2; }
+[ "$#" -eq 1 ] || { echo "用法: $0 [--dry-run] [--force] [--branch <名称>] [--ask-license] <新项目路径>" >&2; exit 2; }
 
 # 分支名交给 git 判定：main / master 都只是名字，不在这里维护白名单。
 # git check-ref-format --branch 同时挡掉空串、'bad..name'、'refs/x' 这类非法输入。
@@ -133,6 +140,11 @@ echo "目标:   $DST"
 echo "项目名: $NAME"
 echo "年份:   $YEAR"
 echo "分支:   $BRANCH"
+if [ "$ASK_LICENSE" -eq 1 ]; then
+  echo "许可证: 待选定（生成后由 AI 询问）"
+else
+  echo "许可证: MIT"
+fi
 
 if [ "$DRY_RUN" -eq 1 ]; then
   echo "(dry-run：不写入任何文件)"
@@ -224,6 +236,29 @@ find "$DST" \( -name .git -prune \) -o -type f ! -name '*.template-init.tmp' -pr
   fi
 done
 
+# ---- --ask-license：LICENSE 改为待选定通知 ----
+# 默认保留复制来的 MIT 正文；开启后整份改写，由 AI 在项目首次会话询问使用者。
+# 写在 git add 之前，首次提交里就是待选定状态。
+if [ "$ASK_LICENSE" -eq 1 ]; then
+  cat > "$DST/LICENSE" <<EOF
+许可证待选定
+
+本项目尚未选定许可证。由 AI 助手先询问使用者要采用哪一个，再把本文件整份替换为该许可证的官方正文。
+
+常用选项：
+- MIT（默认）：宽松；保留版权与许可声明即可商用、修改、闭源分发
+- Apache-2.0：宽松；另含专利授权与修改声明要求
+- BSD-3-Clause：宽松；不得用作者名义为衍生品背书
+- GPL-3.0：强著佐权；分发衍生作品须同样以 GPL-3.0 开放源码
+- 专有（All rights reserved）：保留全部权利，不授予他人复用许可
+
+选定后同一回合同步：
+1. 本文件：整份替换为所选许可证的官方正文（从官方站点取得全文，不手写节选）；版权行写 Copyright (c) $YEAR $NAME contributors
+2. README.md 与 CONTRIBUTING.md：把「本项目采用 MIT 许可证，详见 [LICENSE](LICENSE)。」改为所选许可证（这两处目前只是模板默认文案）；选 MIT 则不用改
+3. THIRD-PARTY.md：把「（默认 MIT）」改为所选许可证；选 MIT 则不用改
+EOF
+fi
+
 # ---- 初始化独立 git 仓库（默认分支 $BRANCH）----
 cd "$DST"
 if ! git init -q -b "$BRANCH" 2>/dev/null; then
@@ -243,4 +278,8 @@ if ! git diff --cached --quiet; then
   git commit -q -m "chore: initialize project from template"
 fi
 
-echo "✓ 已创建 $DST（独立 git 仓库，默认分支 $BRANCH，占位符已替换）"
+if [ "$ASK_LICENSE" -eq 1 ]; then
+  echo "✓ 已创建 $DST（独立 git 仓库，默认分支 $BRANCH，占位符已替换；LICENSE 为待选定通知，生成后由 AI 询问）"
+else
+  echo "✓ 已创建 $DST（独立 git 仓库，默认分支 $BRANCH，占位符已替换）"
+fi

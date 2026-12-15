@@ -14,7 +14,7 @@
 
 ### 新增
 
--
+- `template-init.sh` 新增 `--ask-license`：`LICENSE` 写为「许可证待选定」通知，由 AI 按 `template/AGENTS.md` 与开工 skill 先问用户再整份替换；默认仍为 MIT
 
 ### 变更
 
