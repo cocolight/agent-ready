@@ -15,6 +15,7 @@
 #   7 基准缺失红：CHECK_FAST_DIFF_BASE 指向不存在的引用
 set -eu
 SUITE='ADR 只增不改七场景'
+# shellcheck source=lib.sh disable=SC1091  # 共用库跨文件变量由 source 指令声明，不要求 -x 跟随
 . "$(dirname "$0")/lib.sh"
 printf '%s\n' "—— $SUITE ——"
 

@@ -6,6 +6,7 @@
 #       向工具层注入是为了钉住扫描范围：8b 只管 template/，仓库根属正当。
 set -eu
 SUITE='技术栈中性注入'
+# shellcheck source=lib.sh disable=SC1091  # 共用库跨文件变量由 source 指令声明，不要求 -x 跟随
 . "$(dirname "$0")/lib.sh"
 printf '%s\n' "—— $SUITE ——"
 

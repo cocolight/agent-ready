@@ -7,6 +7,7 @@
 # 方法：template-init 生成产物，向产物 AGENTS.md 注入反引号引用后跑产物门禁。
 set -eu
 SUITE='命令引用注入'
+# shellcheck source=lib.sh disable=SC1091  # 共用库跨文件变量由 source 指令声明，不要求 -x 跟随
 . "$(dirname "$0")/lib.sh"
 printf '%s\n' "—— $SUITE ——"
 

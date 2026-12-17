@@ -8,8 +8,11 @@
 #       跑拷贝里的 check-product.sh。注入行会随生成进入产物，被死链扫描读到。
 set -eu
 SUITE='产物死链注入'
+# shellcheck source=lib.sh disable=SC1091  # 共用库跨文件变量由 source 指令声明，不要求 -x 跟随
 . "$(dirname "$0")/lib.sh"
 printf '%s\n' "—— $SUITE ——"
+
+BT=$(printf '\140')
 
 # 每个场景一份全新副本，注入行只落在 template/AGENTS.md，不碰断言本身
 run_check() {
@@ -27,12 +30,12 @@ expect_fail '2 Markdown 链接指向不存在文件 → 红' run_check
 
 # 3 反引号死链红：非豁免的仓库内路径，目标不存在
 COPY=$(new_repo_copy)
-printf '%s\n' '运行期参考 `config/nope/x.md`。' >> "$COPY/template/AGENTS.md"
+printf '%s\n' "运行期参考 ${BT}config/nope/x.md${BT}。" >> "$COPY/template/AGENTS.md"
 expect_fail '3 反引号路径不存在且不在豁免清单 → 红' run_check
 
 # 4 反引号豁免绿：前缀豁免 / 目录豁免 / 通用示例名豁免
 COPY=$(new_repo_copy)
-printf '%s\n' '豁免举例：`tests/probe/a.md`、`src/probe/b.md`、`./scripts/x.sh`、`logs/run/`。' \
+printf '%s\n' "豁免举例：${BT}tests/probe/a.md${BT}、${BT}src/probe/b.md${BT}、${BT}./scripts/x.sh${BT}、${BT}logs/run/${BT}。" \
   >> "$COPY/template/AGENTS.md"
 expect_ok '4 反引号路径命中豁免清单 → 绿' run_check
 
