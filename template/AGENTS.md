@@ -25,6 +25,7 @@
 | 把一个跑通的模块提炼成规格 | `.agents/workflow.md`、`.agents/spec-template.md` |
 | 查某模块的规格与状态 | `.agents/specs/README.md` |
 | 记录一轮探索 | `logs/README.md` |
+| 安置自测过程写的小工具（探针 / 场景回放 / 造数） | `tools/README.md` |
 | 判断「算不算做完」 | `.agents/definition-of-done.md` |
 | 改代码前确认分层、依赖方向、腐化信号 | `.agents/architecture.md` |
 | 配置仓库 / CI / 分支保护 / 依赖安全 | `.agents/configuration.md` |

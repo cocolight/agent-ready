@@ -41,7 +41,7 @@ cd my-project
 
 ## 手动使用（不用脚本）
 
-1. 把 `template/` 目录下的**全部内容**复制为你新项目的内容（等价于 `cp -a template/. <新项目>/`）；`.gitkeep` 占位文件**不要复制**，但要把 `src/`、`tests/` 两个空目录用 `mkdir` 建出来（否则它们会随占位文件一起消失；`scripts/` 有真实脚本，不需要重建）；
+1. 把 `template/` 目录下的**全部内容**复制为你新项目的内容（等价于 `cp -a template/. <新项目>/`）；`.gitkeep` 占位文件**不要复制**，但要把 `src/`、`tests/` 两个空目录用 `mkdir` 建出来（否则它们会随占位文件一起消失；`tools/`、`scripts/` 有真实文件，不需要重建）；
 2. 全局替换 `{{PROJECT_NAME}}` 与 `{{YEAR}}`；
 3. 填好 `AGENTS.md` §2「常用命令」表与 `README.md` 的 TODO；
 4. `git init -b main && git add -A && git commit -m "chore: initialize project"`（沿用 `master` 就把 `-b main` 换成 `-b master`）。
@@ -86,6 +86,7 @@ cd my-project
 | `scripts/spec-draft.sh` | 规格草稿生成：只搬运素材，状态固定 draft |
 | `scripts/log-archive.sh` | 合并已 baseline 模块的探索日志并删分文件（日志须已提交，否则退出码 5 拒绝） |
 | `scripts/context-budget.sh` | 算一次任务的最小读取集与行数 |
+| `tools/README.md` | AI 自测辅助工具的收留约定：收什么、不收什么、何时升格为门禁断言 |
 | `src/` `tests/` | 空目录（占位文件不复制，目录保留） |
 
 > 模板**不往 `docs` 放任何东西**：`docs` 全归使用者文档，按需自建。工程协作文档一律在 `.agents/`。判据只有一条：**不读它 AI 会做错事吗？** 会 → `.agents/`；不会 → `docs`。这条分工同时写进了产物里的 `README.md` 与 `AGENTS.md`。
@@ -98,7 +99,7 @@ cd my-project
 
 > **就绪门槛**：第 2 步的 §2/§8、第 5 步的两行命令、第 6 步的 build.yml 未填实前，项目处于未就绪状态——AI 不得声称「已跑过测试 / 检查」（`template/AGENTS.md` §2 已有此护栏），验证结论一律标注「未验证」。
 
-> `.gitkeep` 占位文件只服务于模板仓库自身（让 Git 能跟踪空目录），`template-init.sh` **在复制阶段就跳过它们**，所以产物里**不含任何 `.gitkeep`**；而只含占位文件的空目录（`src/`、`tests/`）仍然保留，只是里面没有占位文件。`scripts/` 已有真实文件，不涉及占位。新项目里不用再手工清理占位文件。
+> `.gitkeep` 占位文件只服务于模板仓库自身（让 Git 能跟踪空目录），`template-init.sh` **在复制阶段就跳过它们**，所以产物里**不含任何 `.gitkeep`**；而只含占位文件的空目录（`src/`、`tests/`）仍然保留，只是里面没有占位文件。`tools/`、`scripts/` 已有真实文件，不涉及占位。新项目里不用再手工清理占位文件。
 >
 > 唯一残留限制：Git 本身不跟踪空目录，所以 `src/`、`tests/` 不会进入新项目的**首次提交**。往里面放进第一个真实文件（例如初始化骨架、写第一个测试）就会被自动纳入版本控制，无需额外操作。
 >

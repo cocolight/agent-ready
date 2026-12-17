@@ -15,6 +15,8 @@
 ### 新增
 
 - onboarding 第 10 步与 `template/scripts/detect-toolchain.sh`：开工时按技术栈探测本机开发工具，把项目选型登记进 `.agents/local-tooling.md`，后续 AI 据此知道可用工具（理由：工具可得性此前只能靠用户口头告知，登记后同一项目的新会话不必重复探测；脚本只做 `command -v`、不写文件，模板保持技术栈中性）
+- `scripts/tests/`：门禁回归场景套件（ADR 七场景 / 产物死链注入 / 技术栈中性注入 / 命令引用注入），挂进 check-all 与 CI（理由：验证门禁行为的场景脚本此前用完即丢，改门禁没有回归兜底）
+- `template/tools/README.md`：AI 自测辅助工具的收留约定（收什么、不收什么、升格为门禁断言的路径），随模板进产物（理由：自测小工具此前没有固定落点，散落即丢、复跑全靠重写；放产物根而非 tests/ 下，避免被测试检测误判）
 - `template/.agents/ROADMAP-archive.md`：功能清单的历史归档骨架，随模板预置为空表
 - `template-init.sh` 新增 `--ask-license`：`LICENSE` 写为「许可证待选定」通知，由 AI 按 `template/AGENTS.md` 与开工 skill 先问用户再整份替换；默认仍为 MIT
 

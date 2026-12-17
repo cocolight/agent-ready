@@ -55,7 +55,8 @@ agent-ready/
 │   ├── check-fast.sh    # 工具层结构门禁（本地钩子与 CI 共用）
 │   ├── check-product.sh # 产物结构断言 + 产物内文档死链
 │   ├── check-example.sh # 共存示例：真跑规格草稿、日志归档与负向断言
-│   └── check-all.sh     # 一条命令跑完全部（CI 只调用它）
+│   ├── check-all.sh     # 一条命令跑完全部（CI 只调用它）
+│   └── tests/           # 门禁回归场景（ADR 七场景 / 死链 / 技术栈中性 / 命令引用）
 ├── .githooks/
 │   ├── pre-commit       # 提交前门禁 + 本机增强调用（git config core.hooksPath .githooks）
 │   └── pre-push         # 推送前：只挂本机增强
@@ -72,6 +73,7 @@ agent-ready/
     ├── .githooks/       # pre-commit 门禁 + pre-push 本机增强挂点
     ├── .github/workflows/build.yml
     ├── scripts/         # check-all / check-fast / check-ready / detect-toolchain / spec-draft / log-archive / context-budget
+    ├── tools/           # AI 自测辅助工具的收留约定（收什么、不收什么、何时升格为门禁断言）
     └── src/  tests/     # 空目录占位
 ```
 

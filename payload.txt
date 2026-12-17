@@ -30,6 +30,7 @@ THIRD-PARTY.md
 .agents/skills/README.md
 .agents/skills/project-onboarding/SKILL.md
 logs/README.md
+tools/README.md
 scripts/check-all.sh
 scripts/check-fast.sh
 scripts/check-ready.sh

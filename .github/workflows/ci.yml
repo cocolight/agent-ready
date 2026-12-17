@@ -30,7 +30,7 @@ jobs:
           # ADR 只增不改断言要拿本次改动与基准比对，浅克隆取不到 merge-base
           fetch-depth: 0
       - name: ShellCheck
-        run: shellcheck scripts/*.sh template/scripts/*.sh template/.githooks/* .githooks/*
+        run: shellcheck scripts/*.sh scripts/tests/*.sh template/scripts/*.sh template/.githooks/* .githooks/*
 
       # 对比基准：PR 取 merge-base，不取 base.sha —— 后者随默认分支前进变化，
       # 会把主分支已合并的改动（含对 ADR 的合法改动）算进本 PR。
