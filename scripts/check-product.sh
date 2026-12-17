@@ -161,7 +161,7 @@ for f in README.md AGENTS.md ROADMAP.md CONTRIBUTING.md CHANGELOG.md LICENSE \
          scripts/check-all.sh scripts/check-fast.sh scripts/check-ready.sh \
          scripts/spec-draft.sh scripts/log-archive.sh scripts/context-budget.sh \
          logs/README.md \
-         .agents/workflow.md .agents/spec-template.md .agents/spec-draft.conf \
+         .agents/workflow.md .agents/ROADMAP-archive.md .agents/spec-template.md .agents/spec-draft.conf \
          .agents/specs/README.md .agents/test-cmd .agents/lint-cmd \
          .agents/architecture.md .agents/configuration.md .agents/definition-of-done.md \
          .agents/releasing.md .agents/extension-points.md .agents/skills/README.md \

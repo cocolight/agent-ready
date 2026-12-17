@@ -14,15 +14,18 @@
 
 ### 新增
 
+- `template/.agents/ROADMAP-archive.md`：功能清单的历史归档骨架，随模板预置为空表
 - `template-init.sh` 新增 `--ask-license`：`LICENSE` 写为「许可证待选定」通知，由 AI 按 `template/AGENTS.md` 与开工 skill 先问用户再整份替换；默认仍为 MIT
 
 ### 变更
 
+- 目录约定收敛到 `architecture.md` §1 单一事实源，`configuration.md` §3 改为指针、只留配置类目录（理由：两份文件各列一份目录表会漂移；architecture 讲代码怎么组织，configuration 讲代码之外配什么）
 - 仓库更名为 `agent-ready`（理由：`template-repository` 是 GitHub 模板仓库的功能术语而本仓库用克隆加脚本生成，`ai-` 前缀也易误读为只服务 AI 项目）；README 标题、目录树与克隆地址、`AGENTS.md`、`ROADMAP.md`、`TEMPLATE.md` 同步
 
 ### 修复
 
--
+- 清除 payload 内指向工具层 `example/` 的死指引（8 个文件、11 处），改为项目内自足说明或删除（理由：生成的新项目没有 `example/`，这些引用对新项目读者不可达）
+- ROADMAP 归档落点由 `docs/archive/roadmap.md` 改为 `.agents/ROADMAP-archive.md`，消除与「模板一个字都不往 docs 放」的冲突（理由：docs 全归使用者；归档文件改随模板预置并进路由表，归档动作不再让新项目门禁变红）
 
 ## [0.8.0] - 2026-12-15
 

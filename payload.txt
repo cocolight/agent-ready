@@ -11,6 +11,7 @@ README.md
 ROADMAP.md
 THIRD-PARTY.md
 .agents/workflow.md
+.agents/ROADMAP-archive.md
 .agents/spec-template.md
 .agents/spec-draft.conf
 .agents/specs/README.md

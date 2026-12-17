@@ -55,6 +55,7 @@ cd my-project
 | `AGENTS.md` | 给 AI 编码助手的规则：项目与术语、路由表、常用命令、红线（分级）、DoD、单一事实源坐标、同改矩阵 |
 | `README.md` | 项目说明骨架（含 TODO 占位） |
 | `ROADMAP.md` | 功能清单：**模块**（改动落点）/ **阶段** / 分支 / 状态 / 依赖 / **验收标准** 列 |
+| `.agents/ROADMAP-archive.md` | 功能清单的历史归档：`done` / `dropped` 行累计约 20 条时把最旧的移入这里；随模板预置为空骨架 |
 | `CONTRIBUTING.md` | 分支 / 提交 / PR 规范、本地检查与钩子安装 |
 | `CHANGELOG.md` | 变更记录骨架（Keep a Changelog） |
 | `.agents/workflow.md` | 模块三阶段（vibe / draft / baseline）与状态迁移，本模板的流程核心 |
@@ -172,7 +173,7 @@ git ls-files -s scripts/
 | 文件 | 规则 |
 |------|------|
 | `CHANGELOG.md` | 已发布版本的条目不再修改；新改动追加到 `Unreleased` |
-| `ROADMAP.md` 中已标 `done` 的行 | 状态可回溯，不删行、不改写已完成功能的验收标准；归档移动除外（`done` / `dropped` 累计约 20 条时把最旧的移入 `docs/archive/`，规则见 `ROADMAP.md` 头部） |
+| `ROADMAP.md` 中已标 `done` 的行 | 状态可回溯，不删行、不改写已完成功能的验收标准；归档移动除外（`done` / `dropped` 累计约 20 条时把最旧的移入 `.agents/ROADMAP-archive.md`，规则见 `ROADMAP.md` 头部） |
 | `.agents/specs/*.md` 中已 `baseline` 的结论 | 变更追加到「变更记录」，不改写既有目标与验收用例 |
 | `.agents/specs/README.md` 模块清单 | 状态列必须与规格头部一致（`check-fast.sh` 双向比对），不能只改一处 |
 | `logs/archive/*.md` | 归档只写一次，不改写已合并的轮次结论（原始全文在 git 历史里） |
