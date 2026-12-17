@@ -23,19 +23,21 @@ failed=0
 
 expect_ok() {
   name=$1; shift
-  if "$@" >/dev/null 2>&1; then
+  if "$@" > "$SC_WORK/expect.out" 2>&1; then
     printf '  ✓ %s\n' "$name"
     passed=$((passed + 1))
   else
-    printf '  ✗ %s：期望通过，实际失败\n' "$name"
+    printf '  ✗ %s：期望通过，实际失败，被测输出：\n' "$name" >&2
+    sed 's/^/      /' "$SC_WORK/expect.out" >&2
     failed=$((failed + 1))
   fi
 }
 
 expect_fail() {
   name=$1; shift
-  if "$@" >/dev/null 2>&1; then
-    printf '  ✗ %s：期望失败（红），实际通过\n' "$name"
+  if "$@" > "$SC_WORK/expect.out" 2>&1; then
+    printf '  ✗ %s：期望失败（红），实际通过，被测输出：\n' "$name" >&2
+    sed 's/^/      /' "$SC_WORK/expect.out" >&2
     failed=$((failed + 1))
   else
     printf '  ✓ %s\n' "$name"
