@@ -21,7 +21,7 @@ insert_after() {
 }
 
 product_run() {
-  ( cd "$1" && ./scripts/check-fast.sh )
+  ( cd "$1" && CHECK_FAST_DIFF_BASE=HEAD ./scripts/check-fast.sh )
 }
 
 # 1 基线绿：§2 既有命令引用全部可达

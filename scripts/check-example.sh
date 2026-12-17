@@ -32,6 +32,12 @@ cd "$T/coexist"
 git add -A >/dev/null 2>&1 || true
 git -c user.email=t@example.com -c user.name=t commit -q -m "example: baseline" >/dev/null 2>&1 || true
 
+# coexist 是独立 git 仓，工具层 CI 传进来的 merge-base 在这里不存在，泄进来只会
+# 误报「基准不可解析」；显式钉 HEAD。第 12 节的示例循环再恢复环境值 —— 示例
+# 就在本仓库内，merge-base 对它们有效，还能顺带覆盖示例 ADR 的 PR 级只增不改。
+SAVED_BASE=${CHECK_FAST_DIFF_BASE:-}
+export CHECK_FAST_DIFF_BASE=HEAD
+
 # 1. 结构门禁在示例上必须也过（否则示例就是错的示范）
 if ./scripts/check-fast.sh >/dev/null 2>&1; then
   ok "产物结构门禁通过"
@@ -278,6 +284,7 @@ cp "$T/summary.spec.bak" .agents/specs/summary.md
 
 # 12. 示例仓库自身也要过结构门禁：示例是给人照抄的，抄错一步就是错的示范。
 #     这些断言此前完全没人跑 —— 示例的规格与日志可以任意漂移。
+if [ -n "$SAVED_BASE" ]; then export CHECK_FAST_DIFF_BASE=$SAVED_BASE; else unset CHECK_FAST_DIFF_BASE || true; fi
 for ex in example/python example/rust-slint; do
   if sh "$ROOT/template/scripts/check-fast.sh" --root "$ROOT/$ex" >/dev/null 2>&1; then
     ok "示例 $ex 通过结构门禁"

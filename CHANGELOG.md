@@ -27,6 +27,7 @@
 
 ### 修复
 
+- `check-product` / `check-example` 对独立 git 仓的门禁显式指定 `CHECK_FAST_DIFF_BASE=HEAD`（理由：工具层 CI 的 merge-base 只对工具层仓库有效，泄进产物或场景仓会误判基准不可解析）
 - `template/scripts/check-fast.sh` 的 ADR 基准校验改用 `rev-parse <基准>^{commit}` 判存在（理由：`--verify` 对完整 40 位哈希只验语法不验对象存在，外部仓库的基准经环境变量泄入产物会静默假绿）
 - 清除 payload 内指向工具层 `example/` 的死指引（8 个文件、11 处），改为项目内自足说明或删除（理由：生成的新项目没有 `example/`，这些引用对新项目读者不可达）
 - ROADMAP 归档落点由 `docs/archive/roadmap.md` 改为 `.agents/ROADMAP-archive.md`，消除与「模板一个字都不往 docs 放」的冲突（理由：docs 全归使用者；归档文件改随模板预置并进路由表，归档动作不再让新项目门禁变红）

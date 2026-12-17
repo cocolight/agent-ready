@@ -189,11 +189,13 @@ for f in scripts/check-all.sh scripts/check-fast.sh scripts/check-ready.sh \
 done
 
 # ---- 产物自身的门禁必须能跑 ----
-if ( cd "$DST" && ./scripts/check-all.sh >/dev/null 2>&1 ); then
+# CHECK_FAST_DIFF_BASE 显式钉 HEAD：CI 传进来的 merge-base 属于工具层仓库，
+# 在产物的独立 git 仓里不存在，泄进来只会误报「基准不可解析」。
+if ( cd "$DST" && CHECK_FAST_DIFF_BASE=HEAD ./scripts/check-all.sh >/dev/null 2>&1 ); then
   ok "产物初始状态通过自己的 check-all"
 else
   bad "产物初始状态过不了自己的 check-all"
-  ( cd "$DST" && ./scripts/check-all.sh ) >&2 || true
+  ( cd "$DST" && CHECK_FAST_DIFF_BASE=HEAD ./scripts/check-all.sh ) >&2 || true
 fi
 
 # 负向断言：骨架未填实前，就绪检查必须红。永远绿的检查等于没有检查。
