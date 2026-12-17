@@ -82,6 +82,7 @@ cd my-project
 | `scripts/check-all.sh` | 门禁 + 测试 + Lint 一条命令跑完，与 CI 同源 |
 | `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、路由表、命令引用），本地钩子与 CI 共用 |
 | `scripts/check-ready.sh` | 就绪检查：待填项 / CI 三步 / README TODO / ROADMAP 占位 / 示例表 / 许可证是否选定 |
+| `scripts/detect-toolchain.sh` | 工具链探测：传入命令名，打印本机可用的开发工具与路径；开工时按技术栈登记工具选型，不写文件 |
 | `scripts/spec-draft.sh` | 规格草稿生成：只搬运素材，状态固定 draft |
 | `scripts/log-archive.sh` | 合并已 baseline 模块的探索日志并删分文件（日志须已提交，否则退出码 5 拒绝） |
 | `scripts/context-budget.sh` | 算一次任务的最小读取集与行数 |
@@ -93,7 +94,7 @@ cd my-project
 
 ## 新项目开工清单
 
-按顺序做。第 1–7 步是「改文件」，第 8 步是「改外部设置」。每条写明 **改哪个文件 / 改什么 / 怎么算改对**。
+按顺序做。第 1–8 步是「改文件」，第 9–10 步是「跑命令 / 改外部设置」，第 11 步是「探测并登记工具链」。每条写明 **改哪个文件 / 改什么 / 怎么算改对**。
 
 > **就绪门槛**：第 2 步的 §2/§8、第 5 步的两行命令、第 6 步的 build.yml 未填实前，项目处于未就绪状态——AI 不得声称「已跑过测试 / 检查」（`template/AGENTS.md` §2 已有此护栏），验证结论一律标注「未验证」。
 
@@ -115,8 +116,11 @@ cd my-project
 | 8 | `CONTRIBUTING.md` | 「本地检查」那一行填成本项目的真实命令 | 与 `AGENTS.md` §2 完全一致 |
 | 9 | `./scripts/check-ready.sh`（不是文件，是命令） | 逐项整改到全绿 | 命令退出码为 0 |
 | 10 | GitHub 仓库设置（不是文件） | 启用 Actions → 收紧 Workflow permissions → 为默认分支（`main` 或 `master`）开分支保护 + required status checks | 见 [.agents/configuration.md](template/.agents/configuration.md) §4.2 |
+| 11 | `.agents/local-tooling.md` + `scripts/detect-toolchain.sh` | 按技术栈列出要用到的开发工具命令名，跑 `./scripts/detect-toolchain.sh <命令名...>`，把结果写成项目约定追加到 `local-tooling.md` 的「本项目工具约定」一节（工具名 / 用途 / 调用入口，未安装写「未安装」）；只记项目选型，不写本机绝对路径、探测时间、机器信息 | 后续 AI 读 `local-tooling.md` 就知道本项目用哪些工具 |
 
 第 10 步的坑：required status checks 的名字**必须等于 workflow 里的 job 名**。`build.yml` 的 job id 是 `test` 且未设 `name`，所以在列表里搜 `test`；一旦改了 job 名，这里要同步改。
+
+第 11 步只记项目选型，不记机器事实：探测脚本产出的绝对路径只用于当场判断，不写进文件。这样文件可以随仓库共享，换机器也不失真。
 
 **若仓库要公开（可选，不属于上面 8 步）**：GitHub 还推荐一组社区健康文件（行为准则、安全策略、求助渠道、issue 表单），新项目里**没带** —— 这是有意不预置：它们全都要项目级信息（举报渠道、求助渠道、issue 字段），预置只会得到一份写着 TODO 的存根，对私有仓库也没有意义。真要公开时，GitHub 在 **Insights → Community Standards** 会列出缺哪几项，每项都有 **Add** 按钮可直接套官方模板新建。详见 [.agents/configuration.md](template/.agents/configuration.md) §4。
 

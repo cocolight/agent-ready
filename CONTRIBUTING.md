@@ -54,6 +54,8 @@
 ```bash
 git update-index --chmod=+x scripts/*.sh .githooks/pre-commit \
   template/scripts/*.sh template/.githooks/pre-commit
+# 新增脚本若已被跟踪但模式不对，单独补：
+git update-index --chmod=+x template/scripts/detect-toolchain.sh
 ```
 
 ## 通用文件技术栈中性自检

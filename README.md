@@ -71,7 +71,7 @@ agent-ready/
     ├── logs/            # 探索日志的格式契约（vibe 阶段）
     ├── .githooks/       # pre-commit 门禁 + pre-push 本机增强挂点
     ├── .github/workflows/build.yml
-    ├── scripts/         # check-all / check-fast / check-ready / spec-draft / log-archive / context-budget
+    ├── scripts/         # check-all / check-fast / check-ready / detect-toolchain / spec-draft / log-archive / context-budget
     └── src/  tests/     # 空目录占位
 ```
 

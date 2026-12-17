@@ -33,6 +33,7 @@
 | 改动涉及既有架构取舍 | `.agents/adr/`（先读索引） |
 | 新项目刚生成，把骨架填到可开发 | `.agents/skills/project-onboarding/SKILL.md` |
 | 把外部能力（skill / MCP / 重工具链）接进来而不入库 | `.agents/local-tooling.md` |
+| 查本机有哪些开发工具可用 / 登记本项目的工具选型 | `.agents/local-tooling.md`、`scripts/detect-toolchain.sh` |
 | 加或改 AI skill | `.agents/skills/README.md` |
 | 确认当前任务与验收标准 | `ROADMAP.md` |
 | 查已完成 / 已放弃功能的历史归档 | `.agents/ROADMAP-archive.md` |

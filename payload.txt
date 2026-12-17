@@ -33,6 +33,7 @@ logs/README.md
 scripts/check-all.sh
 scripts/check-fast.sh
 scripts/check-ready.sh
+scripts/detect-toolchain.sh
 scripts/context-budget.sh
 scripts/log-archive.sh
 scripts/spec-draft.sh

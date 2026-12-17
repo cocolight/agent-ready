@@ -159,7 +159,8 @@ for f in README.md AGENTS.md ROADMAP.md CONTRIBUTING.md CHANGELOG.md LICENSE \
          .github/workflows/build.yml .github/pull_request_template.md \
          .githooks/pre-commit .githooks/pre-push \
          scripts/check-all.sh scripts/check-fast.sh scripts/check-ready.sh \
-         scripts/spec-draft.sh scripts/log-archive.sh scripts/context-budget.sh \
+         scripts/detect-toolchain.sh scripts/spec-draft.sh scripts/log-archive.sh \
+         scripts/context-budget.sh \
          logs/README.md \
          .agents/workflow.md .agents/ROADMAP-archive.md .agents/spec-template.md .agents/spec-draft.conf \
          .agents/specs/README.md .agents/test-cmd .agents/lint-cmd \
@@ -180,7 +181,8 @@ if [ "$n" -eq 1 ]; then ok "产物只有 build.yml 一个 workflow"; else bad "�
 
 # ---- 可执行位（Windows 上本地测不出，这里连权限一起验证）----
 for f in scripts/check-all.sh scripts/check-fast.sh scripts/check-ready.sh \
-         scripts/spec-draft.sh scripts/log-archive.sh scripts/context-budget.sh \
+         scripts/detect-toolchain.sh scripts/spec-draft.sh scripts/log-archive.sh \
+         scripts/context-budget.sh \
          .githooks/pre-commit .githooks/pre-push; do
   if [ -x "$DST/$f" ]; then ok "可执行位 $f"; else bad "产物里 $f 没有可执行位"; fi
 done

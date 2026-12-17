@@ -14,6 +14,7 @@
 
 ### 新增
 
+- onboarding 第 10 步与 `template/scripts/detect-toolchain.sh`：开工时按技术栈探测本机开发工具，把项目选型登记进 `.agents/local-tooling.md`，后续 AI 据此知道可用工具（理由：工具可得性此前只能靠用户口头告知，登记后同一项目的新会话不必重复探测；脚本只做 `command -v`、不写文件，模板保持技术栈中性）
 - `template/.agents/ROADMAP-archive.md`：功能清单的历史归档骨架，随模板预置为空表
 - `template-init.sh` 新增 `--ask-license`：`LICENSE` 写为「许可证待选定」通知，由 AI 按 `template/AGENTS.md` 与开工 skill 先问用户再整份替换；默认仍为 MIT
 
