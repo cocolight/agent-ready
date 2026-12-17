@@ -5,7 +5,7 @@
 # 方法：每个场景用 template-init 生成全新产物（独立 git 仓、初始提交已就位），
 #       注入一种 ADR 改动后跑产物门禁，按断言语义断言红 / 绿。
 #
-# 场景（1 绿 / 2-4 红 / 5-6 绿 / 7 红）：
+# 场景（1 绿 / 2-4 红 / 5-6 绿 / 7-8 红）：
 #   1 基线绿：无改动
 #   2 删正文红：删除已接受 ADR 的标题行
 #   3 整删红：删除整份已接受 ADR
@@ -13,6 +13,9 @@
 #   5 仅新增绿：追加说明行永远放行
 #   6 状态改「被取代」绿：状态行本身是唯一豁免的删除
 #   7 基准缺失红：CHECK_FAST_DIFF_BASE 指向不存在的引用
+#   8 外部基准红：基准是另一个仓库的提交（完整哈希，产品仓里不存在）
+# 场景 1-6 显式以 HEAD 为基准：套件测的是断言语义，不能继承外部环境
+# 指向其他仓库的基准（CI 的 CHECK_FAST_DIFF_BASE 是工具层仓库的 merge-base）。
 set -eu
 SUITE='ADR 只增不改七场景'
 # shellcheck source=lib.sh disable=SC1091  # 共用库跨文件变量由 source 指令声明，不要求 -x 跟随
@@ -32,7 +35,7 @@ product_run() {
   if [ "$#" -ge 2 ]; then
     ( cd "$d" && CHECK_FAST_DIFF_BASE=$2 ./scripts/check-fast.sh )
   else
-    ( cd "$d" && ./scripts/check-fast.sh )
+    ( cd "$d" && CHECK_FAST_DIFF_BASE=HEAD ./scripts/check-fast.sh )
   fi
 }
 
@@ -68,5 +71,10 @@ expect_ok '6 状态改「被取代」绿（状态行是唯一豁免）' product_
 # 7 基准缺失红
 p=$(new_product)
 expect_fail '7 基准缺失红（CHECK_FAST_DIFF_BASE 不可解析）' product_run "$p" 'no-such-base-ref'
+
+# 8 外部基准红：完整哈希语法合法但对象不在产品仓里（2026-12-17 CI 实测的假绿洞）
+p=$(new_product)
+expect_fail '8 外部仓库基准泄入 → 基准不可解析红' product_run "$p" \
+  'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
 
 finish

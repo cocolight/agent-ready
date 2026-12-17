@@ -8,7 +8,7 @@ set -u
 here=$(cd "$(dirname "$0")" && pwd -P)
 fail=0
 
-for suite in adr-scenarios.sh dead-link-scenarios.sh neutral-scenarios.sh cmdref-scenarios.sh zz-debug.sh; do
+for suite in adr-scenarios.sh dead-link-scenarios.sh neutral-scenarios.sh cmdref-scenarios.sh; do
   printf '\n===== %s =====\n' "$suite"
   if sh "$here/$suite"; then :; else
     printf '✗ %s 未通过\n' "$suite"

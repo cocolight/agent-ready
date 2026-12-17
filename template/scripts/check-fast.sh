@@ -383,7 +383,9 @@ if [ -d .agents/adr ]; then
   adr_bad=""
   if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
     base=${CHECK_FAST_DIFF_BASE:-HEAD}
-    if ! git rev-parse --verify --quiet "$base" >/dev/null 2>&1; then
+    # ^{commit} 强制解引用：--verify 对完整 40 位哈希只验语法不验存在，
+    # 外部仓库的基准泄入（CI 环境变量跨仓继承）会静默假绿。
+    if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null 2>&1; then
       bad "已接受 ADR 只增不改：基准 $base 不可解析（CHECK_FAST_DIFF_BASE 有误）"
     else
       for f in .agents/adr/[0-9]*.md; do
