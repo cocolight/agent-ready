@@ -1,6 +1,7 @@
 #!/bin/sh
 # zz-debug.sh — 临时 CI 诊断（排查 ADR 场景在 CI 与本地行为差异），排查完删除。
 set -eu
+# shellcheck source=lib.sh disable=SC1091  # 共用库跨文件变量由 source 指令声明，不要求 -x 跟随
 . "$(dirname "$0")/lib.sh"
 
 p=$(new_product)
