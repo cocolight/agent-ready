@@ -4,7 +4,7 @@
 # 由 .githooks/pre-commit 与 CI 共同调用：同一份断言，不各写一遍。
 # 只拒绝，不修改任何文件；全量检查，不做增量。
 # 项目根默认按本脚本位置推导（scripts/ 的上级），因此在任何 cwd 调用都作用于同一个项目。
-# 检查别的目录（例如本仓库的 example/）时用 --root 指定，断言完全相同。
+# 检查别的目录时用 --root 指定，断言完全相同。
 #
 # 用法: check-fast.sh [--no-hints] [--root <目录>]
 #   --no-hints     跳过提示级检查（不跳过阻断级断言）
@@ -383,7 +383,9 @@ if [ -d .agents/adr ]; then
   adr_bad=""
   if command -v git >/dev/null 2>&1 && git rev-parse --git-dir >/dev/null 2>&1; then
     base=${CHECK_FAST_DIFF_BASE:-HEAD}
-    if ! git rev-parse --verify --quiet "$base" >/dev/null 2>&1; then
+    # ^{commit} 强制解引用：--verify 对完整 40 位哈希只验语法不验存在，
+    # 外部仓库的基准泄入（CI 环境变量跨仓继承）会静默假绿。
+    if ! git rev-parse --verify --quiet "$base^{commit}" >/dev/null 2>&1; then
       bad "已接受 ADR 只增不改：基准 $base 不可解析（CHECK_FAST_DIFF_BASE 有误）"
     else
       for f in .agents/adr/[0-9]*.md; do

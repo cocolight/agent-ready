@@ -32,12 +32,12 @@
 | 安装依赖 | 无（仅需 POSIX `sh` + Git ≥ 2.28；Windows 用 Git Bash） |
 | 安装提交钩子 | `git config core.hooksPath .githooks`（每个 clone 一次） |
 | 运行 | `./scripts/template-init.sh --dry-run ../demo`（只打印不落盘） |
-| 全量验证（与 CI 同一条命令） | `./scripts/check-all.sh`（门禁 → 产物结构 → 共存示例 → shellcheck） |
+| 全量验证（与 CI 同一条命令） | `./scripts/check-all.sh`（门禁 → 产物结构 → 共存示例 → 门禁回归场景 → shellcheck） |
 | 结构类门禁 | `./scripts/check-fast.sh`（本地钩子与 CI 共用同一份） |
 | 产物结构 / 死链 | `./scripts/check-product.sh` |
 | 共存示例（规格 / 日志 / 辅助脚本） | `./scripts/check-example.sh` |
 | 人工核对清单 | 见 [CONTRIBUTING.md](CONTRIBUTING.md)「本地检查」 |
-| Lint | `shellcheck scripts/*.sh template/scripts/*.sh .githooks/* template/.githooks/*` |
+| Lint | `shellcheck scripts/*.sh scripts/tests/*.sh template/scripts/*.sh .githooks/* template/.githooks/*` |
 | 格式化检查 | 无（仓库统一 LF，由 `.gitattributes` 强制） |
 
 Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `rust-example` job。
@@ -108,7 +108,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 - [ ] 产物在初始状态下能跑通自己的 `./scripts/check-all.sh`
 - [ ] 产物在初始状态下 `./scripts/check-ready.sh` **必须红**（未填实的骨架不该显示为就绪；永远绿的检查等于没有检查）
 - [ ] `payload.txt` 已登记新增的 payload 文件，`template/scripts/*.sh` 索引模式为 `100755`
-- [ ] `shellcheck scripts/*.sh template/scripts/*.sh .githooks/* template/.githooks/*` 通过
+- [ ] `shellcheck scripts/*.sh scripts/tests/*.sh template/scripts/*.sh .githooks/* template/.githooks/*` 通过
 - [ ] 改动了 `example/` 的测试符合测试质量基线：断言行为而非实现、测试名说清场景、拒绝空转断言（详见 `template/.agents/definition-of-done.md`）
 - [ ] 改动了 `template/` 就已同步 `TEMPLATE.md` 中受影响的路径描述
 - [ ] 改动了 `template/` 的**规则或能力**（红线 / DoD / 工作流 / 矩阵），已同步到根 `AGENTS.md` 的对应章节 —— 见 §8

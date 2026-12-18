@@ -25,6 +25,7 @@
 | 把一个跑通的模块提炼成规格 | `.agents/workflow.md`、`.agents/spec-template.md` |
 | 查某模块的规格与状态 | `.agents/specs/README.md` |
 | 记录一轮探索 | `logs/README.md` |
+| 安置自测过程写的小工具（探针 / 场景回放 / 造数） | `tools/README.md` |
 | 判断「算不算做完」 | `.agents/definition-of-done.md` |
 | 改代码前确认分层、依赖方向、腐化信号 | `.agents/architecture.md` |
 | 配置仓库 / CI / 分支保护 / 依赖安全 | `.agents/configuration.md` |
@@ -33,8 +34,10 @@
 | 改动涉及既有架构取舍 | `.agents/adr/`（先读索引） |
 | 新项目刚生成，把骨架填到可开发 | `.agents/skills/project-onboarding/SKILL.md` |
 | 把外部能力（skill / MCP / 重工具链）接进来而不入库 | `.agents/local-tooling.md` |
+| 查本机有哪些开发工具可用 / 登记本项目的工具选型 | `.agents/local-tooling.md`、`scripts/detect-toolchain.sh` |
 | 加或改 AI skill | `.agents/skills/README.md` |
 | 确认当前任务与验收标准 | `ROADMAP.md` |
+| 查已完成 / 已放弃功能的历史归档 | `.agents/ROADMAP-archive.md` |
 | 安装、运行、给使用者的说明 | `README.md`、`docs` 目录 |
 
 > 事实以源码为准：用 `read` 看结构、`grep` 查事实，文档只给坐标。

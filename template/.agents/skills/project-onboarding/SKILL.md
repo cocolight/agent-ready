@@ -25,6 +25,7 @@ description: 新项目由模板生成后，用它把骨架逐项填到可开发�
 7. `THIRD-PARTY.md`：换掉示例行，按实际直接依赖登记；确实没有依赖就把示例行改成「暂无直接依赖」。
 8. `CONTRIBUTING.md`：「本地检查」与 `AGENTS.md` §2 逐字一致。
 9. GitHub 设置（不是文件）：启用 Actions、Workflow permissions 收紧为只读、默认分支开保护，required check 名等于 job 名 `test`。
+10. 工具链登记：按本项目技术栈列出要用到的开发工具命令名（语言服务器、linter、格式化器等），跑 `scripts/detect-toolchain.sh` 传入这些命令名，看本机是否可用。把结果写成项目约定追加到 `.agents/local-tooling.md` 的「本项目工具约定」一节：每条写工具名、用途、调用入口（本机 hook 或编辑器），未安装的写「未安装」。只记项目选型，不写本机绝对路径、探测时间或机器信息。后续 AI 读这份文件就知道本项目用哪些工具。
 
 ## 完成判据
 

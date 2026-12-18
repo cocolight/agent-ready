@@ -14,15 +14,23 @@
 
 ### 新增
 
+- onboarding 第 10 步与 `template/scripts/detect-toolchain.sh`：开工时按技术栈探测本机开发工具，把项目选型登记进 `.agents/local-tooling.md`，后续 AI 据此知道可用工具（理由：工具可得性此前只能靠用户口头告知，登记后同一项目的新会话不必重复探测；脚本只做 `command -v`、不写文件，模板保持技术栈中性）
+- `scripts/tests/`：门禁回归场景套件（ADR 七场景 / 产物死链注入 / 技术栈中性注入 / 命令引用注入），挂进 check-all 与 CI（理由：验证门禁行为的场景脚本此前用完即丢，改门禁没有回归兜底）
+- `template/tools/README.md`：AI 自测辅助工具的收留约定（收什么、不收什么、升格为门禁断言的路径），随模板进产物（理由：自测小工具此前没有固定落点，散落即丢、复跑全靠重写；放产物根而非 tests/ 下，避免被测试检测误判）
+- `template/.agents/ROADMAP-archive.md`：功能清单的历史归档骨架，随模板预置为空表
 - `template-init.sh` 新增 `--ask-license`：`LICENSE` 写为「许可证待选定」通知，由 AI 按 `template/AGENTS.md` 与开工 skill 先问用户再整份替换；默认仍为 MIT
 
 ### 变更
 
+- 目录约定收敛到 `architecture.md` §1 单一事实源，`configuration.md` §3 改为指针、只留配置类目录（理由：两份文件各列一份目录表会漂移；architecture 讲代码怎么组织，configuration 讲代码之外配什么）
 - 仓库更名为 `agent-ready`（理由：`template-repository` 是 GitHub 模板仓库的功能术语而本仓库用克隆加脚本生成，`ai-` 前缀也易误读为只服务 AI 项目）；README 标题、目录树与克隆地址、`AGENTS.md`、`ROADMAP.md`、`TEMPLATE.md` 同步
 
 ### 修复
 
--
+- `check-product` / `check-example` 对独立 git 仓的门禁显式指定 `CHECK_FAST_DIFF_BASE=HEAD`（理由：工具层 CI 的 merge-base 只对工具层仓库有效，泄进产物或场景仓会误判基准不可解析）
+- `template/scripts/check-fast.sh` 的 ADR 基准校验改用 `rev-parse <基准>^{commit}` 判存在（理由：`--verify` 对完整 40 位哈希只验语法不验对象存在，外部仓库的基准经环境变量泄入产物会静默假绿）
+- 清除 payload 内指向工具层 `example/` 的死指引（8 个文件、11 处），改为项目内自足说明或删除（理由：生成的新项目没有 `example/`，这些引用对新项目读者不可达）
+- ROADMAP 归档落点由 `docs/archive/roadmap.md` 改为 `.agents/ROADMAP-archive.md`，消除与「模板一个字都不往 docs 放」的冲突（理由：docs 全归使用者；归档文件改随模板预置并进路由表，归档动作不再让新项目门禁变红）
 
 ## [0.8.0] - 2026-12-15
 

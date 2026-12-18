@@ -65,22 +65,14 @@ git update-index --chmod=+x scripts/x.sh       # 修复
 
 ## 3. 目录约定
 
+代码与工程协作目录的完整清单、`.agents/` 与 `docs` 的边界判据见 [`architecture.md` §1](architecture.md)。这里只列与仓库配置直接相关的两类目录：
+
 | 路径 | 用途 |
 |------|------|
-| `src/` | 源码 |
-| `tests/` | 测试 |
-| `docs` | **只放使用者文档**：安装、使用、API 参考、教程。工程文档不进这里 |
-| `.agents/` | 工程协作文档：流程 / 规格 / 架构 / 配置 / 完成定义 / 发版 / ADR / 扩展点，AI 与人共读 |
-| `.agents/specs/` | 模块规格（应然契约），状态写在文件头部；没有文件的模块即 `vibe` |
-| `.agents/skills/` | 可复用的 AI skill，按需自建（契约见 `skills/README.md`） |
-| `logs/` | 探索日志（`vibe` 阶段逐轮记录）；`logs/archive/` 放归档，由脚本创建 |
-| `scripts/` | 辅助脚本：check-all / check-fast / check-ready / spec-draft / log-archive / context-budget |
 | `.githooks/` | 本地 git 钩子（`pre-commit` 门禁、`pre-push` 只挂本机增强），clone 后执行一次 `git config core.hooksPath .githooks` |
-| `.github/workflows/` | CI 工作流 |
+| `.github/workflows/` | CI 工作流，配置见 §4.2 |
 
-两个目录的边界只有一条判据：**不读它，AI 会做错事吗？** 会 → `.agents/`；不会 → `docs`。
-
-详见 `architecture.md`；完成标准见 `definition-of-done.md`；"要加 X 改哪里"见 `extension-points.md`。
+完成标准见 `definition-of-done.md`；"要加 X 改哪里"见 `extension-points.md`。
 
 ## 4. 检查与 CI
 

@@ -11,6 +11,7 @@ README.md
 ROADMAP.md
 THIRD-PARTY.md
 .agents/workflow.md
+.agents/ROADMAP-archive.md
 .agents/spec-template.md
 .agents/spec-draft.conf
 .agents/specs/README.md
@@ -29,9 +30,11 @@ THIRD-PARTY.md
 .agents/skills/README.md
 .agents/skills/project-onboarding/SKILL.md
 logs/README.md
+tools/README.md
 scripts/check-all.sh
 scripts/check-fast.sh
 scripts/check-ready.sh
+scripts/detect-toolchain.sh
 scripts/context-budget.sh
 scripts/log-archive.sh
 scripts/spec-draft.sh
