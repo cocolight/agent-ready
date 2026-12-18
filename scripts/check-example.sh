@@ -284,7 +284,7 @@ cp "$T/summary.spec.bak" .agents/specs/summary.md
 
 # 12. 示例仓库自身也要过结构门禁：示例是给人照抄的，抄错一步就是错的示范。
 #     这些断言此前完全没人跑 —— 示例的规格与日志可以任意漂移。
-if [ -n "$SAVED_BASE" ]; then export CHECK_FAST_DIFF_BASE=$SAVED_BASE; else unset CHECK_FAST_DIFF_BASE || true; fi
+if [ -n "$SAVED_BASE" ]; then export CHECK_FAST_DIFF_BASE="$SAVED_BASE"; else unset CHECK_FAST_DIFF_BASE || true; fi
 for ex in example/python example/rust-slint; do
   if sh "$ROOT/template/scripts/check-fast.sh" --root "$ROOT/$ex" >/dev/null 2>&1; then
     ok "示例 $ex 通过结构门禁"
