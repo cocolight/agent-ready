@@ -145,6 +145,7 @@ layout_bad=""
 for p in template/README.md template/AGENTS.md template/LICENSE \
          template/.agents/workflow.md template/.agents/spec-template.md \
          template/.agents/specs/README.md template/logs/README.md \
+         template/.agents/lessons/README.md template/.agents/lessons/template.md \
          template/scripts/check-all.sh template/.agents/spec-draft.conf \
          template/.github/workflows/build.yml template/.githooks/pre-commit \
          template/.githooks/pre-push; do

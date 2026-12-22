@@ -58,7 +58,7 @@ cd my-project
 | `.agents/ROADMAP-archive.md` | 功能清单的历史归档：`done` / `dropped` 行累计约 20 条时把最旧的移入这里；随模板预置为空骨架 |
 | `CONTRIBUTING.md` | 分支 / 提交 / PR 规范、本地检查与钩子安装 |
 | `CHANGELOG.md` | 变更记录骨架（Keep a Changelog） |
-| `.agents/workflow.md` | 模块三阶段（vibe / draft / baseline）与状态迁移，本模板的流程核心 |
+| `.agents/workflow.md` | 模块三阶段（vibe / draft / baseline）、状态迁移与修复经验复用，本模板的流程核心 |
 | `.agents/spec-template.md` | 单份模块规格模板：目标 / 非目标 / 契约 / 边界 / 验收用例 / 变更记录 |
 | `.agents/specs/README.md` | 模块规格库的契约与人工维护的模块清单 |
 | `.agents/spec-draft.conf` | `spec-draft.sh` 的探测规则（找模块路径 / 抽符号 / 认测试），初始为空模板，按技术栈填值；换技术栈只改这里 |
@@ -66,10 +66,11 @@ cd my-project
 | `.agents/architecture.md` | 架构与代码约定（含分层、参考实现索引、腐化信号） |
 | `.agents/configuration.md` | 仓库与项目配置说明（环境 / Git / 行尾 / 门禁脚本分工 / CI / 分支保护 / 依赖安全 / 文档站） |
 | `.agents/definition-of-done.md` | 完成定义（DoD）+ 按类型与按模块状态的差异 + 测试质量基线 |
-| `.agents/extension-points.md` | 「要加 X 改哪里」：转规格 / 换技术栈 / 加规则 / 文档 / CI 检查 / 决策 / skill / 本机能力 |
+| `.agents/extension-points.md` | 「要加 X 改哪里」：转规格 / 换技术栈 / 加规则 / 文档 / CI 检查 / 决策 / 修复经验 / skill / 本机能力 |
 | `.agents/local-tooling.md` | 入库与留本地的边界：能力放哪、钩子怎么调本机脚本（`~/.config/ai-hooks/`）、本机脚本契约 |
 | `.agents/releasing.md` | 发版流程：前置条件、命名规则（tag / Release title / CHANGELOG 版本节）、升位判据、常见错误 |
 | `.agents/adr/` | 架构决策记录（含模板与两条记录：ADR 采用、规格草稿脚本） |
+| `.agents/lessons/` | 修复经验库：症状索引、条目模板与复用流程（先查、命中先用、修好后沉淀；与 ADR / 日志分工见 README） |
 | `.agents/skills/README.md` | AI skill 的契约与工具映射 |
 | `.agents/skills/project-onboarding/SKILL.md` | 流程型 skill：新项目按开工清单填到可开发（模板只预置流程型，不预置内容型） |
 | `logs/README.md` | 探索日志格式（目标 / 改动 / 结论）与归档规则 |
@@ -77,10 +78,10 @@ cd my-project
 | `THIRD-PARTY.md` | 第三方依赖许可证记录（每引入一个直接依赖须登记：许可证 / 用途 / 是否随分发） |
 | `.gitignore` / `.gitattributes` | 依赖忽略规则；强制库内 LF，防止脚本在 Windows 被检出为 CRLF |
 | `.github/workflows/build.yml` | CI 门禁骨架：快速门禁 + 发版守卫（安装依赖 step 在填实前是硬失败） |
-| `.github/pull_request_template.md` | PR 描述骨架：做了什么 / 关联 ROADMAP 行与模块阶段 / `baseline` 改动的「验收用例核对」/ 检查项 |
+| `.github/pull_request_template.md` | PR 描述骨架：做了什么 / 关联 ROADMAP 行与模块阶段 / 经验复用 / `baseline` 改动的「验收用例核对」/ 检查项 |
 | `.githooks/pre-commit` `.githooks/pre-push` | 提交前跑 `scripts/check-fast.sh`、推送前只挂本机增强；两者都按存在性调用 `~/.config/ai-hooks/*.sh`（需 `git config core.hooksPath .githooks`，契约见 `.agents/local-tooling.md`） |
 | `scripts/check-all.sh` | 门禁 + 测试 + Lint 一条命令跑完，与 CI 同源 |
-| `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、路由表、命令引用），本地钩子与 CI 共用 |
+| `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、lessons 六节与索引、路由表、命令引用），本地钩子与 CI 共用 |
 | `scripts/check-ready.sh` | 就绪检查：待填项 / CI 三步 / README TODO / ROADMAP 占位 / 示例表 / 许可证是否选定 |
 | `scripts/detect-toolchain.sh` | 工具链探测：传入命令名，打印本机可用的开发工具与路径；开工时按技术栈登记工具选型，不写文件 |
 | `scripts/spec-draft.sh` | 规格草稿生成：只搬运素材，状态固定 draft |

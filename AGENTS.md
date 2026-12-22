@@ -52,6 +52,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 - 提交：Conventional Commits，type 用英文前缀（`feat`/`fix`/`docs`/`test`/`chore`/`refactor`/`ci`）；描述可用中文；标题总长 ≤ 72 字符。
 - 本仓库的架构决策只记在 `CHANGELOG.md`；**不维护工具层 ADR**（`template/.agents/adr/` 属生成物，不随工具层维护）。
 - 本仓库同样**不维护工具层规格与探索日志**：`template/.agents/specs/` 与 `template/logs/` 属 payload，根目录不放同名目录。工具层的一次改动是否「做完」由 §5 DoD 与 CI 判定。
+- 本仓库不维护工具层修复经验库：`.agents/lessons/` 属 payload（`template/.agents/lessons/`），根目录不放同名目录；本仓库重要取舍的历史写在 `CHANGELOG.md`。
 
 ### 发版（打 tag / 建 Release）
 
@@ -135,6 +136,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 | `template/` 里新增 / 删除 payload 文件 | `payload.txt`（唯一机器清单，漏了门禁会红）+ `TEMPLATE.md`「模板包含什么」表 + `ci.yml` 的 smoke 正向断言 |
 | `template/` 里 payload 文件的**路径变化**（改名 / 移动） | 除上面一行外，还要过：`TEMPLATE.md`「新项目开工清单」与「哪些文件不要改」表、`TEMPLATE.md` 自检正向断言列表、`ci.yml` 的「仓库结构自检」；**payload 文档内的相对链接**（层级一变，`../x` 就会指空，由「产物内文档死链检查」判定）；以及根 `AGENTS.md` / `CONTRIBUTING.md` / `ROADMAP.md` / `CHANGELOG.md` 里的引用 —— 工具层这侧的引用由 `scripts/check-fast.sh` 机械判定，漏改会红 |
 | `template/` 里的**规则 / 能力**（红线 / DoD / 工作流 / 矩阵） | 根 `AGENTS.md` 的对应章节；根 `CHANGELOG.md` 记录 |
+| `template/.agents/lessons/` 的复用流程、条目契约或校验 | 模板的 lessons README / template、`workflow.md` §9、`AGENTS.md` 路由与工作流、DoD、PR 模板、`check-fast.sh`、`scripts/tests/lessons-scenarios.sh`；根 README 目录说明与 CHANGELOG |
 | `template/` 里的路径描述 | `TEMPLATE.md`「新项目开工清单」与「哪些文件不要改」 |
 | 根工具层文件的增 / 删 / 改名 | `README.md` 目录结构、`TEMPLATE.md`「不在你的项目里」；`scripts/check-product.sh` 的产物结构断言 |
 | `template/.agents/workflow.md` 的**状态定义或流程** | `template/AGENTS.md` §3/§4、`template/.agents/definition-of-done.md` 的「按模块状态的差异」、`logs/README.md` 的归档规则、`template/ROADMAP.md` 的「阶段」列、`template/.github/pull_request_template.md` 的「验收用例核对」 |

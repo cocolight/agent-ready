@@ -47,6 +47,13 @@
 - 重大、难以回退、或**被否决的方向**：新增一条 ADR（复制 `.agents/adr/template.md`），并在 `.agents/adr/README.md` 的索引加行。被否决的方向也要记，否则同一讨论会被反复重开。
 - 状态为「已接受」的记录不得修改（`scripts/check-fast.sh` 判），变更用新 ADR 标注取代关系。
 
+## 沉淀一条修复经验
+
+1. 先确认修复已经成功，且根因与做法可复用于同类问题；猜测、试过但失败的做法和一次性偶发现象不写。
+2. 复制 `.agents/lessons/template.md` 为 `.agents/lessons/<小写 kebab-case 症状>.md`，填实六节，删掉所有 `[待填]`。
+3. 在 `.agents/lessons/README.md` 的索引补一行：症状关键词、适用范围、条目链接。
+4. 在 PR 的「经验复用」写明命中的条目与本次新增或修订；回归测试留在 `tests/`，行为变更仍按 `workflow.md` 同步规格。涉及架构取舍时新增 ADR，并在条目里链接。
+
 ## 加一个本机能力（外部 skill / MCP / 重工具链）
 
 1. 先按 `local-tooling.md` 的判据定归属：纯文本可判 → 入库 `scripts/check-fast.sh`；依赖工具链、凭证、外部服务 → 本机。

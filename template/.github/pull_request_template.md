@@ -6,6 +6,7 @@
 
 - ROADMAP 行：（编号；小改动 / bugfix 写「无」）
 - 模块阶段：（`vibe` / `draft` / `baseline`；`baseline` 须说明规格与验收用例已同改）
+- 经验复用：（修 bug / 排障时填：命中的条目；无命中、不适用或验证失败写原因；本次新增或修订的条目）
 
 ## 验收用例核对（仅改动 `baseline` 模块时填）
 
@@ -18,6 +19,7 @@
 
 - [ ] 本地检查通过（与 `AGENTS.md` §2 一致）
 - [ ] `CHANGELOG.md` 已在 `[Unreleased]` 记录（或本 PR 描述含 `[skip changelog]`）
+- [ ] 修 bug / 排障已先查 `.agents/lessons/README.md`；有可复用的成功经验时已新增或修订条目并登记索引
 - [ ] 只改了与任务相关的文件
 
 ---
