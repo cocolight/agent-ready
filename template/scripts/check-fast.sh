@@ -87,12 +87,12 @@ $long"
 fi
 
 # 3. .agents/ 下每篇文档都必须在 AGENTS.md §1 路由表出现，否则等于死文档。
-#    adr/ 与 specs/ 是集合目录，各有自己的契约与断言，按目录整体豁免；
+#    adr/、specs/、lessons/ 是集合目录，入口在路由表，条目由各自 README 索引；
 #    skills/ 不豁免：一份 skill 就是一篇要能被路由到的文档。
 if [ -d .agents ] && [ -f AGENTS.md ]; then
   missing=$(find .agents -name '*.md' | sed 's|^\.agents/||' | sort | while IFS= read -r f; do
               case "$f" in
-                adr/*|specs/*) continue ;;
+                adr/*|specs/*|lessons/*) continue ;;
               esac
               grep -qF ".agents/$f" AGENTS.md || printf '.agents/%s\n' "$f"
             done)
@@ -425,6 +425,66 @@ $del"
   else
     printf '  · 已接受 ADR 只增不改：非 git 仓库，跳过（不算通过）\n'
   fi
+fi
+
+# 12b. lessons 修复经验库：条目必须已填实、命名可索引，索引与文件双向可达。
+#      只判结构与登记；经验是否正确、下次任务是否采纳，门禁判不了。
+if grep -qF '.agents/lessons/README.md' AGENTS.md 2>/dev/null || [ -d .agents/lessons ]; then
+  lesson_bad=""
+  lesson_n=0
+  for f in .agents/lessons/README.md .agents/lessons/template.md; do
+    [ -f "$f" ] || lesson_bad="$lesson_bad
+缺少必填文件 $f"
+  done
+  if [ -f .agents/lessons/README.md ]; then
+    for f in .agents/lessons/*.md; do
+      [ -f "$f" ] || continue
+      b=${f##*/}
+      case "$b" in
+        README.md|template.md) continue ;;
+      esac
+      lesson_n=$((lesson_n + 1))
+      printf '%s\n' "$b" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*\.md$' || lesson_bad="$lesson_bad
+$f 文件名须为小写 kebab-case：<症状关键词>.md"
+      grep -qF "]($b)" .agents/lessons/README.md || lesson_bad="$lesson_bad
+$f 未登记到 .agents/lessons/README.md 索引"
+      if grep -qF '[待填]' "$f"; then
+        lesson_bad="$lesson_bad
+$f 仍有 [待填]，先填实再提交"
+      fi
+      miss=""
+      for sec in 适用症状 适用条件 根因 已验证做法 验证方式 失效条件; do
+        ln=$(grep -n -m1 -xF -- "## $sec" "$f" 2>/dev/null | cut -d: -f1 || true)
+        if [ -z "$ln" ]; then
+          miss="$miss $sec"
+          continue
+        fi
+        # 只用 ASCII 源码：Windows 版 awk 的源码字符集可能不是 UTF-8。
+        # 标题已由 grep 精确定位，这里只判它到下一个二级标题之间有没有正文。
+        filled=$(awk -v start="$ln" '
+          NR > start {
+            if ($0 ~ /^## /) exit
+            if ($0 ~ /[^ \t\r]/) { print "yes"; exit }
+          }' "$f")
+        [ "$filled" = "yes" ] || miss="$miss $sec"
+      done
+      [ -z "$miss" ] || lesson_bad="$lesson_bad
+$f 缺少或未填实：$miss"
+    done
+    links=$(grep -oE '\]\([A-Za-z0-9._/-]+\.md(#[^)]*)?\)' .agents/lessons/README.md 2>/dev/null \
+      | sed -e 's/^](//' -e 's/)$//' -e 's/#.*$//' | sort -u || true)
+    for l in $links; do
+      [ -f ".agents/lessons/$l" ] || lesson_bad="$lesson_bad
+.agents/lessons/README.md 的索引指向不存在的文件：$l"
+    done
+  fi
+  if [ -n "$lesson_bad" ]; then
+    bad "lessons 经验库不合契约：$lesson_bad"
+  else
+    ok "lessons 经验库（$lesson_n 条，结构与索引通过）"
+  fi
+else
+  printf '  · lessons 经验库：未启用，跳过（不算通过）\n'
 fi
 
 # 13. 提示级检查：不阻断提交，只提醒。

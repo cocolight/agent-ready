@@ -74,7 +74,7 @@ git update-index --chmod=+x template/scripts/detect-toolchain.sh
 ./scripts/check-all.sh
 ```
 
-断言全部住在脚本里（`check-fast.sh` / `check-product.sh` / `check-example.sh` / `tests/` 场景套件），本文不抄第二份 —— 两处必然漂移。门禁回归场景（`scripts/tests/`，测的是门禁脚本自身的行为：ADR 七场景、产物死链、技术栈中性、命令引用）随第四步自动跑，也可单跑某一套：`sh scripts/tests/adr-scenarios.sh`。
+断言全部住在脚本里（`check-fast.sh` / `check-product.sh` / `check-example.sh` / `tests/` 场景套件），本文不抄第二份 —— 两处必然漂移。门禁回归场景（`scripts/tests/`，测的是门禁脚本自身的行为：ADR 七场景、产物死链、技术栈中性、命令引用、修复经验校验）随第四步自动跑，也可单跑某一套：`sh scripts/tests/adr-scenarios.sh`。
 
 本机没装 `shellcheck` 时，最后一步会明示跳过；**跳过不算通过**，提交说明里要标「静态检查未验证」，或者装一个再跑。
 

@@ -68,7 +68,7 @@ agent-ready/
 └── template/            # ★ 项目骨架，整目录复制进新项目
     ├── README.md / AGENTS.md / ROADMAP.md / CONTRIBUTING.md / CHANGELOG.md
     ├── LICENSE / THIRD-PARTY.md / .gitignore / .gitattributes
-    ├── .agents/         # 工程协作文档：流程、规格、架构、配置、DoD、发版、扩展点、本地能力、ADR、skills
+    ├── .agents/         # 工程协作文档：流程、规格、架构、配置、DoD、发版、扩展点、本地能力、ADR、修复经验、skills
     ├── logs/            # 探索日志的格式契约（vibe 阶段）
     ├── .githooks/       # pre-commit 门禁 + pre-push 本机增强挂点
     ├── .github/workflows/build.yml

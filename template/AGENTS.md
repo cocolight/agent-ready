@@ -25,6 +25,7 @@
 | 把一个跑通的模块提炼成规格 | `.agents/workflow.md`、`.agents/spec-template.md` |
 | 查某模块的规格与状态 | `.agents/specs/README.md` |
 | 记录一轮探索 | `logs/README.md` |
+| 修 bug / 排查异常，或沉淀一次成功修复 | `.agents/lessons/README.md`（先查症状索引，命中再读条目） |
 | 安置自测过程写的小工具（探针 / 场景回放 / 造数） | `tools/README.md` |
 | 判断「算不算做完」 | `.agents/definition-of-done.md` |
 | 改代码前确认分层、依赖方向、腐化信号 | `.agents/architecture.md` |
@@ -46,7 +47,7 @@
 >
 > `.agents/` 是点目录，`grep` 默认搜不到它，所以上表是它唯一可靠的入口。
 
-> **文档落点**：`.agents/` 是工程协作文档（AI 与人共读），改动须走 §9 同改矩阵；**`docs` 目录只放使用者文档**（安装、使用、API 参考、教程），工程文档一律不进 `docs`。`.agents/` 下新增 `.md` 必须在上表出现，否则 `scripts/check-fast.sh` 拦下。
+> **文档落点**：`.agents/` 是工程协作文档（AI 与人共读），改动须走 §9 同改矩阵；**`docs` 目录只放使用者文档**（安装、使用、API 参考、教程），工程文档一律不进 `docs`。`adr/`、`specs/`、`lessons/` 是集合目录，入口在上表，条目由各自 README 索引；其余 `.md` 必须在上表出现，否则 `scripts/check-fast.sh` 拦下。
 
 ## 2. 常用命令（可直接复制执行）
 
@@ -71,6 +72,7 @@
 - 默认分支（`main` 或 `master`，以仓库实际设置为准）是保护分支，禁止直接推送。
 - 一个功能 = 一个 `feature/<名称>` 分支 = 一个 PR。
 - **先判模块状态再动手**：`vibe` 模块直接改代码；`baseline` 模块必须先改 `.agents/specs/` 里的规格与验收用例，再改代码。
+- 修 bug / 排查异常：改第一行代码前先查 `.agents/lessons/README.md`。命中且条件满足，先按已验证做法执行并验证；不适用或验证失败再自行排查并写明原因。成功后同一次提交新增或修订可复用条目。
 - `vibe` 阶段每轮有结论的迭代在 `logs/` 记一条（格式见 `logs/README.md`）；不记日志的探索不算完成。
 - 新功能开发前，先在 `ROADMAP.md` 加一行（状态 `planned`、写清改动模块与验收标准），确认后才转 `in-progress` 开干；小改动 / bugfix 无需走计划。
 - 提交：Conventional Commits，type 用英文前缀（`feat`/`fix`/`docs`/`test`/`chore`/`refactor`/`ci`）；描述可用中文；标题总长 ≤ 72 字符。
@@ -124,7 +126,7 @@
 - [ ] 模块状态与规格一致：`baseline` 模块的每条验收用例都有对应测试（真实存在，`check-fast.sh` 判）且通过；PR 描述「验收用例核对」逐条勾过
 - [ ] 新增 / 更新对应测试符合测试质量基线（断言行为而非实现、测试名说清场景、拒绝空转断言），全量测试通过
 - [ ] Lint 与格式化检查通过
-- [ ] 相关文档（README / AGENTS / architecture / ADR / CHANGELOG / 规格）同步更新
+- [ ] 相关文档（README / AGENTS / architecture / ADR / CHANGELOG / 规格 / lessons）同步更新
 - [ ] `CHANGELOG.md` 的 `[Unreleased]` 已记录本次改动
 - [ ] `ROADMAP.md` 状态更新为 `done`
 

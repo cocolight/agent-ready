@@ -36,6 +36,7 @@
 | 22 | 本机增强薄壳：钩子调本机脚本，能力不入库 | done | 钩子四态实测（无本地脚本静默 / 返回 1 阻断 / `AI_HOOKS_DISABLE=1` 放行 / pre-push 只挂本地）；`local-tooling.md` 进路由表、payload 与产物正向断言；覆盖率闸以本机脚本实测通过 100%、未覆盖代码在阈值 100 下阻断 |
 | 23 | 制度化 review：`baseline` 改动的 PR 逐条勾验收用例 | done | `template/.github/pull_request_template.md` 含「验收用例核对」节（AC 逐条 + 作者勾选 + 未改动勾项）；`workflow.md` §5 硬约定、§7 对账时机、§8 禁 AI 代勾；DoD 差异与伪完成清单同步 |
 | 24 | template/ 技术栈中性清查：语言硬编码清零 + 机械断言 | done | 宽口径扫描 0 命中；新断言注入 `pytest` 实测变红、还原转绿；空模板 conf 在产物里 `spec-draft` 报错退出 rc=2、`check-all` 仍绿 |
+| 25 | 新增 lessons 修复经验库，让同类修 bug 优先复用成功经验 | done | template/.agents/lessons 含索引与模板并进 payload；AGENTS 路由、workflow §9、DoD、PR 模板接入先查后记；check-fast 拦字段缺失、残留占位符、非法文件名与索引断链（场景套件验证）；生成产物门禁通过 |
 
 ## 已知取舍
 
