@@ -90,7 +90,7 @@ fi
 #    adr/、specs/、lessons/ 是集合目录，入口在路由表，条目由各自 README 索引；
 #    skills/ 不豁免：一份 skill 就是一篇要能被路由到的文档。
 if [ -d .agents ] && [ -f AGENTS.md ]; then
-  missing=$(find .agents -name '*.md' | sed 's|^\.agents/||' | sort | while IFS= read -r f; do
+  missing=$(find .agents -path .agents/worktrees -prune -o -name '*.md' -print | sed 's|^\.agents/||' | sort | while IFS= read -r f; do
               case "$f" in
                 adr/*|specs/*|lessons/*) continue ;;
               esac

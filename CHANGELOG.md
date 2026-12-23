@@ -25,6 +25,7 @@
 
 - 目录约定收敛到 `architecture.md` §1 单一事实源，`configuration.md` §3 改为指针、只留配置类目录（理由：两份文件各列一份目录表会漂移；architecture 讲代码怎么组织，configuration 讲代码之外配什么）
 - 仓库更名为 `agent-ready`（理由：`template-repository` 是 GitHub 模板仓库的功能术语而本仓库用克隆加脚本生成，`ai-` 前缀也易误读为只服务 AI 项目）；README 标题、目录树与克隆地址、`AGENTS.md`、`ROADMAP.md`、`TEMPLATE.md` 同步
+- `template/.gitignore` 忽略 `.agents/worktrees/`，`template/AGENTS.md` 标明其为本地临时工作树，`template/scripts/check-fast.sh` 路由扫描跳过该目录（理由：AI 协作工具的临时工作树会混入文档检查）
 
 ### 修复
 

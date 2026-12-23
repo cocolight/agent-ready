@@ -48,6 +48,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 - 主分支名不写死：本仓库是 `main`，生成的项目可用 `--branch master`；模板文档统一按「默认分支」表述，`ci.yml` 与 `build.yml` 的 push 触发同时监听 `main` / `master`。
 - 一个功能 = 一个 `feature/<名称>` 分支 = 一个 PR。
 - 本机增强（外部 skill / MCP / 重工具链）走 `~/.config/ai-hooks/`，不入库；钩子里只留调用段。判据与契约见 `template/.agents/local-tooling.md`。
+- 生成项目的 `.agents/worktrees/` 是 AI 协作工具的本地临时工作树，不入库、不算工程文档；`template/.gitignore` 忽略它，`template/scripts/check-fast.sh` 路由扫描跳过它。
 - **推 commit 前先 `gh pr view <n> --json state` 确认 PR 仍 OPEN**；已 merge 就不要再往旧分支 push（commit 会成孤儿、不进 main）。
 - 提交：Conventional Commits，type 用英文前缀（`feat`/`fix`/`docs`/`test`/`chore`/`refactor`/`ci`）；描述可用中文；标题总长 ≤ 72 字符。
 - 本仓库的架构决策只记在 `CHANGELOG.md`；**不维护工具层 ADR**（`template/.agents/adr/` 属生成物，不随工具层维护）。
