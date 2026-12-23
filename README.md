@@ -47,9 +47,10 @@ agent-ready/
 ├── TEMPLATE.md          # 模板使用手册：开工清单、哪些文件不能改
 ├── payload.txt          # payload 权威清单：门禁与 CI 都读它，不要再硬编码第二份
 ├── CONTRIBUTING.md      # 贡献指南 + 维护自检命令
-├── ROADMAP.md           # 本仓库功能路线
+├── ROADMAP.md           # 本仓库功能路线与唯一状态表
 ├── CHANGELOG.md         # 本仓库变更记录
 ├── LICENSE              # 本仓库许可证
+├── .agents/roadmap/     # 工具层单项方案：README.md 是目录约定，archive/roadmap.md 是终态行归档
 ├── scripts/
 │   ├── template-init.sh # 项目生成器
 │   ├── check-fast.sh    # 工具层结构门禁（本地钩子与 CI 共用）
@@ -77,6 +78,8 @@ agent-ready/
     └── src/  tests/     # 空目录占位
 ```
 
+根 `.agents/roadmap/` 属工具层，不会被复制进新项目；`.agents/worktrees/` 是 AI 协作工具的本地临时工作树，不入库。只有 `template/.agents/` 才会随模板生成。
+
 ## 想改模板内容？
 
 改 `template/` 下的文件。**不需要改 `scripts/template-init.sh`** —— 复制是白名单，
@@ -85,7 +88,7 @@ agent-ready/
 | 想做的事 | 放哪 |
 |---------|------|
 | 让文件进新项目 | `template/` 下，并在 [`payload.txt`](payload.txt) 加一行 |
-| 只服务于本仓库 | 仓库根目录 |
+| 只服务于本仓库 | 仓库根目录；工具层单项方案放 `.agents/roadmap/` |
 | 给新项目换 CI 骨架 | `template/.github/workflows/` |
 | 给本仓库加检查 | `scripts/check-fast.sh`（本地钩子与 CI 共用）或 `.github/workflows/ci.yml` |
 

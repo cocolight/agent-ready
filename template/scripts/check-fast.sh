@@ -88,11 +88,17 @@ fi
 
 # 3. .agents/ 下每篇文档都必须在 AGENTS.md §1 路由表出现，否则等于死文档。
 #    adr/、specs/、lessons/ 是集合目录，入口在路由表，条目由各自 README 索引；
+#    roadmap/ 的 README 与归档索引本身必须进路由表，活跃 / 归档方案由 3b 的索引断言兜住；
 #    skills/ 不豁免：一份 skill 就是一篇要能被路由到的文档。
 if [ -d .agents ] && [ -f AGENTS.md ]; then
   missing=$(find .agents -path .agents/worktrees -prune -o -name '*.md' -print | sed 's|^\.agents/||' | sort | while IFS= read -r f; do
               case "$f" in
                 adr/*|specs/*|lessons/*) continue ;;
+                roadmap/*)
+                  case "$f" in
+                    roadmap/README.md|roadmap/archive/roadmap.md) ;;
+                    *) continue ;;
+                  esac ;;
               esac
               grep -qF ".agents/$f" AGENTS.md || printf '.agents/%s\n' "$f"
             done)
@@ -102,6 +108,51 @@ if [ -d .agents ] && [ -f AGENTS.md ]; then
     bad "这些文件未进 AGENTS.md §1 路由表：
 $missing"
   fi
+fi
+
+# 3b. roadmap/ 的单项方案由索引登记，不逐篇写进 AGENTS.md。
+#     活跃方案必须被根 ROADMAP.md 链接；归档方案必须被 archive/roadmap.md 链接；
+#     两份索引里指向 roadmap 目录的本地链接必须存在。
+plan_bad=""
+if [ -f ROADMAP.md ]; then
+  for f in .agents/roadmap/*.md; do
+    [ -f "$f" ] || continue
+    if [ "$f" = ".agents/roadmap/README.md" ]; then continue; fi
+    grep -qF "]($f)" ROADMAP.md || plan_bad="$plan_bad
+$f 未在 ROADMAP.md 的「方案」列登记"
+  done
+  while IFS= read -r link; do
+    [ -n "$link" ] || continue
+    if [ ! -f "$link" ]; then
+      plan_bad="$plan_bad
+ROADMAP.md 的方案链接指向不存在的文件：$link"
+    fi
+  done <<EOF
+$(grep -oE '\]\(\.agents/roadmap/[A-Za-z0-9._/-]+\.md(#[^)]*)?\)' ROADMAP.md | sed -E 's/^\]\(//; s/\)$//; s/#.*$//' || true)
+EOF
+fi
+if [ -f .agents/roadmap/archive/roadmap.md ]; then
+  for f in .agents/roadmap/archive/*.md; do
+    [ -f "$f" ] || continue
+    if [ "$f" = ".agents/roadmap/archive/roadmap.md" ]; then continue; fi
+    base=${f##*/}
+    grep -qF "]($base)" .agents/roadmap/archive/roadmap.md || plan_bad="$plan_bad
+$f 未在 archive/roadmap.md 登记"
+  done
+  while IFS= read -r base; do
+    [ -n "$base" ] || continue
+    if [ ! -f ".agents/roadmap/archive/$base" ]; then
+      plan_bad="$plan_bad
+archive/roadmap.md 的方案链接指向不存在的文件：$base"
+    fi
+  done <<EOF
+$(grep -oE '\]\([^)]+\.md(#[^)]*)?\)' .agents/roadmap/archive/roadmap.md | sed -E 's/^\]\(//; s/\)$//; s/#.*$//' | grep -Ev '^\.\./|^/|^[A-Za-z][A-Za-z0-9+.-]*:' || true)
+EOF
+fi
+if [ -z "$plan_bad" ]; then
+  ok "路线图单项方案均由路线图或归档索引登记"
+else
+  bad "路线图单项方案索引有误：$plan_bad"
 fi
 
 # 4. skill frontmatter：没有 name / description 的 skill 无法被 AI 匹配到
@@ -543,7 +594,7 @@ EOF
   fi
 
   # 13d. 单篇文档超预算：文档变胖会稀释注意力，规格尤其
-  for f in .agents/*.md .agents/specs/*.md; do
+  for f in .agents/*.md .agents/specs/*.md .agents/roadmap/*.md; do
     [ -f "$f" ] || continue
     n=$(wc -l < "$f" | tr -d ' ')
     case "$f" in

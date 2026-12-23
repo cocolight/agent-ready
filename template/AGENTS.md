@@ -38,7 +38,8 @@
 | 查本机有哪些开发工具可用 / 登记本项目的工具选型 | `.agents/local-tooling.md`、`scripts/detect-toolchain.sh` |
 | 加或改 AI skill | `.agents/skills/README.md` |
 | 确认当前任务与验收标准 | `ROADMAP.md` |
-| 查已完成 / 已放弃功能的历史归档 | `.agents/ROADMAP-archive.md` |
+| 写或查复杂事项的单项方案 | `.agents/roadmap/README.md` |
+| 查已完成 / 已放弃功能的历史归档 | `.agents/roadmap/archive/roadmap.md` |
 | 安装、运行、给使用者的说明 | `README.md`、`docs` 目录 |
 
 > 事实以源码为准：用 `read` 看结构、`grep` 查事实，文档只给坐标。
@@ -47,7 +48,7 @@
 >
 > `.agents/` 是点目录，`grep` 默认搜不到它，所以上表是它唯一可靠的入口。
 
-> **文档落点**：`.agents/` 是工程协作文档（AI 与人共读），改动须走 §9 同改矩阵；**`docs` 目录只放使用者文档**（安装、使用、API 参考、教程），工程文档一律不进 `docs`。`adr/`、`specs/`、`lessons/` 是集合目录，入口在上表，条目由各自 README 索引；其余 `.md` 必须在上表出现，否则 `scripts/check-fast.sh` 拦下。`.agents/worktrees/` 是 AI 协作工具生成的本地临时工作树，不属于工程文档，不入库，门禁扫描跳过。
+> **文档落点**：`.agents/` 是工程协作文档（AI 与人共读），改动须走 §9 同改矩阵；**`docs` 目录只放使用者文档**（安装、使用、API 参考、教程），工程文档一律不进 `docs`。`adr/`、`specs/`、`lessons/` 是集合目录，入口在上表，条目由各自 README 索引；`roadmap/` 的 README 与归档索引在上表，活跃方案由 `ROADMAP.md`「方案」列登记，归档方案由归档索引登记；其余 `.md` 必须在上表出现，否则 `scripts/check-fast.sh` 拦下。`.agents/worktrees/` 是 AI 协作工具生成的本地临时工作树，不属于工程文档，不入库，门禁扫描跳过。
 
 ## 2. 常用命令（可直接复制执行）
 
@@ -75,6 +76,7 @@
 - 修 bug / 排查异常：改第一行代码前先查 `.agents/lessons/README.md`。命中且条件满足，先按已验证做法执行并验证；不适用或验证失败再自行排查并写明原因。成功后同一次提交新增或修订可复用条目。
 - `vibe` 阶段每轮有结论的迭代在 `logs/` 记一条（格式见 `logs/README.md`）；不记日志的探索不算完成。
 - 新功能开发前，先在 `ROADMAP.md` 加一行（状态 `planned`、写清改动模块与验收标准），确认后才转 `in-progress` 开干；小改动 / bugfix 无需走计划。
+- 复杂事项（有跨模块取舍、门禁或流程变化、需要迁移或回退）在写代码前新增 `.agents/roadmap/<编号>-<短名>.md`，并把链接填进 `ROADMAP.md` 同一行的「方案」列；小改动不写。方案文档只写做法与取舍，不写状态。
 - 提交：Conventional Commits，type 用英文前缀（`feat`/`fix`/`docs`/`test`/`chore`/`refactor`/`ci`）；描述可用中文；标题总长 ≤ 72 字符。
 - 每完成一项，更新 `ROADMAP.md` 对应行状态，并在 `CHANGELOG.md` 的 `[Unreleased]` 对应分类补一条。
 
@@ -172,6 +174,7 @@
 | 改了什么 | 同回合必须过一遍 |
 |---|---|
 | `.agents/` 下新增 / 改名 / 删除 `.md` | §1 路由表（漏了 `scripts/check-fast.sh` 会拦） |
+| 路线图事项或单项方案变更 | `ROADMAP.md` 对应行与「方案」列；方案按 `.agents/roadmap/README.md` 命名；终态归档时行与文档同步移到 `.agents/roadmap/archive/` |
 | 模块升 `baseline` / 回退 | `.agents/specs/README.md` 模块清单；`ROADMAP.md` 的「阶段」列；§8 坐标表 |
 | 验收用例增删改 | 规格的「验收用例」表 + 对应测试 |
 | 日志归档（`log-archive.sh`） | 规格的「变更记录」+ `logs/archive/<module>.md` |

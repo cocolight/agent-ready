@@ -54,8 +54,9 @@ cd my-project
 |------|------|
 | `AGENTS.md` | 给 AI 编码助手的规则：项目与术语、路由表、常用命令、红线（分级）、DoD、单一事实源坐标、同改矩阵 |
 | `README.md` | 项目说明骨架（含 TODO 占位） |
-| `ROADMAP.md` | 功能清单：**模块**（改动落点）/ **阶段** / 分支 / 状态 / 依赖 / **验收标准** 列 |
-| `.agents/ROADMAP-archive.md` | 功能清单的历史归档：`done` / `dropped` 行累计约 20 条时把最旧的移入这里；随模板预置为空骨架 |
+| `ROADMAP.md` | 功能清单与唯一状态源：**模块**（改动落点）/ **阶段** / 分支 / 状态 / 依赖 / **验收标准** 列与可选的「方案」链接列 |
+| `.agents/roadmap/README.md` | 单项方案约定：何时写、稳定命名、不写状态、归档规则与方案模板 |
+| `.agents/roadmap/archive/roadmap.md` | 功能清单的历史归档骨架：`done` / `dropped` 行累计约 20 条时把最旧的移入 `.agents/roadmap/archive/`；随模板预置为空表 |
 | `CONTRIBUTING.md` | 分支 / 提交 / PR 规范、本地检查与钩子安装 |
 | `CHANGELOG.md` | 变更记录骨架（Keep a Changelog） |
 | `.agents/workflow.md` | 模块三阶段（vibe / draft / baseline）、状态迁移与修复经验复用，本模板的流程核心 |
@@ -81,7 +82,7 @@ cd my-project
 | `.github/pull_request_template.md` | PR 描述骨架：做了什么 / 关联 ROADMAP 行与模块阶段 / 经验复用 / `baseline` 改动的「验收用例核对」/ 检查项 |
 | `.githooks/pre-commit` `.githooks/pre-push` | 提交前跑 `scripts/check-fast.sh`、推送前只挂本机增强；两者都按存在性调用 `~/.config/ai-hooks/*.sh`（需 `git config core.hooksPath .githooks`，契约见 `.agents/local-tooling.md`） |
 | `scripts/check-all.sh` | 门禁 + 测试 + Lint 一条命令跑完，与 CI 同源 |
-| `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、lessons 六节与索引、路由表、命令引用），本地钩子与 CI 共用 |
+| `scripts/check-fast.sh` | 结构类断言（规格四节、日志三节、lessons 六节与索引、路线图方案索引、路由表、命令引用），本地钩子与 CI 共用 |
 | `scripts/check-ready.sh` | 就绪检查：待填项 / CI 三步 / README TODO / ROADMAP 占位 / 示例表 / 许可证是否选定 |
 | `scripts/detect-toolchain.sh` | 工具链探测：传入命令名，打印本机可用的开发工具与路径；开工时按技术栈登记工具选型，不写文件 |
 | `scripts/spec-draft.sh` | 规格草稿生成：只搬运素材，状态固定 draft |
@@ -179,7 +180,7 @@ git ls-files -s scripts/
 | 文件 | 规则 |
 |------|------|
 | `CHANGELOG.md` | 已发布版本的条目不再修改；新改动追加到 `Unreleased` |
-| `ROADMAP.md` 中已标 `done` 的行 | 状态可回溯，不删行、不改写已完成功能的验收标准；归档移动除外（`done` / `dropped` 累计约 20 条时把最旧的移入 `.agents/ROADMAP-archive.md`，规则见 `ROADMAP.md` 头部） |
+| `ROADMAP.md` 中已标 `done` 的行 | 状态可回溯，不删行、不改写已完成功能的验收标准；归档移动除外（`done` / `dropped` 累计约 20 条时把最旧的移入 `.agents/roadmap/archive/roadmap.md`，方案文档随行移入同目录，规则见 `ROADMAP.md` 头部） |
 | `.agents/specs/*.md` 中已 `baseline` 的结论 | 变更追加到「变更记录」，不改写既有目标与验收用例 |
 | `.agents/specs/README.md` 模块清单 | 状态列必须与规格头部一致（`check-fast.sh` 双向比对），不能只改一处 |
 | `logs/archive/*.md` | 归档只写一次，不改写已合并的轮次结论（原始全文在 git 历史里） |

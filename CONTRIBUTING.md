@@ -31,9 +31,9 @@
 | 想做的事 | 放哪 | 是否需要改脚本 |
 |---------|------|----------------|
 | 让文件进新项目 | `template/` 下 | 否 |
-| 只服务于本仓库 | 仓库根目录 | 否 |
+| 只服务于本仓库 | 仓库根目录；工具层单项方案放 `.agents/roadmap/` | 否 |
 
-复制是白名单：新增任何一层的文件都**不需要**改 `scripts/template-init.sh`。根目录的 `README.md`、`AGENTS.md`、`CONTRIBUTING.md`、`ROADMAP.md`、`CHANGELOG.md`、`LICENSE`、`.gitignore`、`.gitattributes`、`TEMPLATE.md`、`payload.txt`、`scripts/`、`.githooks/`、`example/`、`.github/workflows/ci.yml`、`.github/pull_request_template.md` 全部是工具层，物理上不在 `template/` 里。
+复制是白名单：新增任何一层的文件都**不需要**改 `scripts/template-init.sh`。根目录的 `README.md`、`AGENTS.md`、`CONTRIBUTING.md`、`ROADMAP.md`、`CHANGELOG.md`、`LICENSE`、`.gitignore`、`.gitattributes`、`TEMPLATE.md`、`payload.txt`、`scripts/`、`.githooks/`、`example/`、`.agents/roadmap/`、`.github/workflows/ci.yml`、`.github/pull_request_template.md` 全部是工具层，物理上不在 `template/` 里。
 
 > **改了 `template/` 的规则，别忘了回同步根仓库。** 约束新建项目以 `template/` 下的文档为准；而 `template/` 里的红线 / DoD / 工作流一旦变动，**能力必须同步到根 `AGENTS.md`**（见其 §8 同改矩阵）。本仓库没有理由不遵守它教人遵守的规则。
 
