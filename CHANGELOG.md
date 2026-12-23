@@ -14,6 +14,8 @@
 
 ### 新增
 
+- 工具层新增 `.agents/roadmap/README.md`：约定单项方案写作与归档，根 `ROADMAP.md` 保留为唯一状态源，第 1 至 20 条终态行移入 `archive/roadmap.md`（理由：方案按需阅读，状态与归档分开）
+- 模板新增 `template/.agents/roadmap/README.md`：复杂事项才写单项方案，根 `ROADMAP.md` 仍是唯一状态源并增加「方案」列，旧归档骨架移到 `.agents/roadmap/archive/roadmap.md`（理由：状态与归档分开，方案按需阅读）
 - 新增 `template/.agents/lessons/` 修复经验库：修 bug 前按症状查索引，命中先用已验证做法，成功后同提交补录；`check-fast.sh` 校验结构、占位符与索引链接（理由：修复经验散落在日志或规格，下次任务无法按症状命中）
 - onboarding 第 10 步与 `template/scripts/detect-toolchain.sh`：开工时按技术栈探测本机开发工具，把项目选型登记进 `.agents/local-tooling.md`，后续 AI 据此知道可用工具（理由：工具可得性此前只能靠用户口头告知，登记后同一项目的新会话不必重复探测；脚本只做 `command -v`、不写文件，模板保持技术栈中性）
 - `scripts/tests/`：门禁回归场景套件（ADR 七场景 / 产物死链注入 / 技术栈中性注入 / 命令引用注入），挂进 check-all 与 CI（理由：验证门禁行为的场景脚本此前用完即丢，改门禁没有回归兜底）

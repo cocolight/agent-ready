@@ -77,6 +77,11 @@ new_repo_copy() {
                 LICENSE scripts template; do
       cp -a "$item" "$d/"
     done
+    # 工作区已删除的受跟踪文件在 clone 里仍存在；同步删除，场景才测到当前树。
+    git ls-files --deleted | while IFS= read -r f; do
+      [ -n "$f" ] || continue
+      rm -f "$d/$f"
+    done
   )
   printf '%s' "$d"
 }

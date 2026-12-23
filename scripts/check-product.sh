@@ -163,7 +163,7 @@ for f in README.md AGENTS.md ROADMAP.md CONTRIBUTING.md CHANGELOG.md LICENSE \
          scripts/context-budget.sh \
          logs/README.md \
          tools/README.md \
-         .agents/workflow.md .agents/ROADMAP-archive.md .agents/spec-template.md .agents/spec-draft.conf \
+         .agents/workflow.md .agents/roadmap/README.md .agents/roadmap/archive/roadmap.md .agents/spec-template.md .agents/spec-draft.conf \
          .agents/specs/README.md .agents/test-cmd .agents/lint-cmd \
          .agents/architecture.md .agents/configuration.md .agents/definition-of-done.md \
          .agents/releasing.md .agents/extension-points.md .agents/skills/README.md \

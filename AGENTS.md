@@ -24,6 +24,8 @@
 7. 与任务相关的源码与测试
 
 > 事实以源码为准：用 `read` 看结构、`grep` 查事实，文档只给坐标。
+>
+> 路线图与单项方案：先用 `ROADMAP.md` 查当前事项与状态；写或查单项方案时读 `.agents/roadmap/README.md`；旧终态行在 `.agents/roadmap/archive/roadmap.md`。
 
 ## 2. 常用命令（可直接复制执行）
 
@@ -49,6 +51,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 - 一个功能 = 一个 `feature/<名称>` 分支 = 一个 PR。
 - 本机增强（外部 skill / MCP / 重工具链）走 `~/.config/ai-hooks/`，不入库；钩子里只留调用段。判据与契约见 `template/.agents/local-tooling.md`。
 - 生成项目的 `.agents/worktrees/` 是 AI 协作工具的本地临时工作树，不入库、不算工程文档；`template/.gitignore` 忽略它，`template/scripts/check-fast.sh` 路由扫描跳过它。
+- 工具层只在 `.agents/roadmap/` 维护路线图单项方案；该目录属工具层，不随模板进新项目。`.agents/worktrees/` 是本机临时工作树；其余 `.agents/` 文档属 payload。
 - **推 commit 前先 `gh pr view <n> --json state` 确认 PR 仍 OPEN**；已 merge 就不要再往旧分支 push（commit 会成孤儿、不进 main）。
 - 提交：Conventional Commits，type 用英文前缀（`feat`/`fix`/`docs`/`test`/`chore`/`refactor`/`ci`）；描述可用中文；标题总长 ≤ 72 字符。
 - 本仓库的架构决策只记在 `CHANGELOG.md`；**不维护工具层 ADR**（`template/.agents/adr/` 属生成物，不随工具层维护）。
@@ -140,6 +143,7 @@ Python / Rust 示例的真实检查命令见 `ci.yml` 的 `python-example` / `ru
 | `template/.agents/lessons/` 的复用流程、条目契约或校验 | 模板的 lessons README / template、`workflow.md` §9、`AGENTS.md` 路由与工作流、DoD、PR 模板、`check-fast.sh`、`scripts/tests/lessons-scenarios.sh`；根 README 目录说明与 CHANGELOG |
 | `template/` 里的路径描述 | `TEMPLATE.md`「新项目开工清单」与「哪些文件不要改」 |
 | 根工具层文件的增 / 删 / 改名 | `README.md` 目录结构、`TEMPLATE.md`「不在你的项目里」；`scripts/check-product.sh` 的产物结构断言 |
+| 工具层路线图的事项、状态或单项方案 | 根 `ROADMAP.md`、`.agents/roadmap/README.md` 的约定；归档移动同步 `.agents/roadmap/archive/roadmap.md`；重要结论写入 `CHANGELOG.md` |
 | `template/.agents/workflow.md` 的**状态定义或流程** | `template/AGENTS.md` §3/§4、`template/.agents/definition-of-done.md` 的「按模块状态的差异」、`logs/README.md` 的归档规则、`template/ROADMAP.md` 的「阶段」列、`template/.github/pull_request_template.md` 的「验收用例核对」 |
 | `template/.agents/spec-draft.conf` 的键名或语义 | `template/scripts/spec-draft.sh`、`template/scripts/check-fast.sh` 的配置断言、`template/.agents/extension-points.md` 的「换技术栈时改哪里」、`example/*/.agents/spec-draft.conf` 的样例值 |
 | 脚本行为或选项 | `README.md` + `TEMPLATE.md` + `CONTRIBUTING.md` 三处描述一致 |
